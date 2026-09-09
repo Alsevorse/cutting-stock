@@ -3,13 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Программа раскроя листов - Оптимизация материала</title>
+    <title>Программа раскроя листов - Гильотинная оптимизация</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -17,20 +14,13 @@
             padding: 20px;
         }
         
-        .container {
-            max-width: 1800px;
-            margin: 0 auto;
-        }
+        .container { max-width: 1800px; margin: 0 auto; }
         
-        h1 {
-            color: #1a237e;
-            margin-bottom: 20px;
-            text-align: center;
-        }
+        h1 { color: #1a237e; margin-bottom: 20px; text-align: center; }
         
         .main-layout {
             display: grid;
-            grid-template-columns: 500px 1fr;
+            grid-template-columns: 520px 1fr;
             gap: 20px;
         }
         
@@ -49,9 +39,7 @@
             padding-bottom: 10px;
         }
         
-        .form-group {
-            margin-bottom: 15px;
-        }
+        .form-group { margin-bottom: 15px; }
         
         .form-group label {
             display: block;
@@ -60,30 +48,23 @@
             font-weight: 500;
         }
         
-        .form-group input {
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%;
             padding: 8px 12px;
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 14px;
+            font-family: inherit;
         }
         
-        .form-group input:focus {
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             outline: none;
             border-color: #1a237e;
         }
         
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        
-        .trim-inputs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .trim-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         
         .btn {
             padding: 10px 20px;
@@ -95,94 +76,61 @@
             transition: all 0.3s;
         }
         
-        .btn-primary {
-            background: #1a237e;
-            color: white;
-        }
+        .btn-primary { background: #1a237e; color: white; }
+        .btn-primary:hover { background: #283593; }
+        .btn-success { background: #2e7d32; color: white; }
+        .btn-success:hover { background: #388e3c; }
+        .btn-warning { background: #f57c00; color: white; }
+        .btn-warning:hover { background: #fb8c00; }
+        .btn-danger { background: #c62828; color: white; }
+        .btn-danger:hover { background: #d32f2f; }
+        .btn-secondary { background: #757575; color: white; }
+        .btn-secondary:hover { background: #616161; }
+        .btn-debug { background: #6a1b9a; color: white; }
+        .btn-debug:hover { background: #7b1fa2; }
+        .btn-excel { background: #1d6f42; color: white; }
+        .btn-excel:hover { background: #218a52; }
         
-        .btn-primary:hover {
-            background: #283593;
-        }
-        
-        .btn-success {
-            background: #2e7d32;
-            color: white;
-        }
-        
-        .btn-success:hover {
-            background: #388e3c;
-        }
-        
-        .btn-warning {
-            background: #f57c00;
-            color: white;
-        }
-        
-        .btn-warning:hover {
-            background: #fb8c00;
-        }
-        
-        .btn-danger {
-            background: #c62828;
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            background: #d32f2f;
-        }
-        
-        .btn-secondary {
-            background: #757575;
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            background: #616161;
-        }
-        
-        .parts-list {
-            overflow-y: auto;
-            margin-bottom: 15px;
-            max-height: none;
-            min-height: 100px;
-        }
+        .parts-list { overflow-y: auto; margin-bottom: 15px; min-height: 100px; }
         
         .parts-header {
             display: grid;
-            grid-template-columns: 40px 80px 80px 1fr 40px;
-            gap: 8px;
-            padding: 10px;
+            grid-template-columns: 35px 60px 60px 50px 50px 50px 50px 50px 30px;
+            gap: 4px;
+            padding: 10px 4px;
             background: #1a237e;
             color: white;
             font-weight: bold;
             border-radius: 4px;
             margin-bottom: 8px;
-            font-size: 13px;
+            font-size: 11px;
         }
         
         .part-item {
             display: grid;
-            grid-template-columns: 40px 80px 80px 1fr 40px;
-            gap: 8px;
+            grid-template-columns: 35px 60px 60px 50px 50px 50px 50px 50px 30px;
+            gap: 4px;
             align-items: center;
-            padding: 10px;
+            padding: 6px 4px;
             background: #f5f5f5;
             border-radius: 4px;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
+            font-size: 12px;
         }
         
         .part-item input {
-            padding: 6px;
+            padding: 4px;
             border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 13px;
+            border-radius: 3px;
+            font-size: 11px;
+            width: 100%;
         }
         
         .part-item .part-num {
             text-align: center;
             font-weight: bold;
             color: #1a237e;
-            font-size: 16px;
+            font-size: 14px;
         }
         
         .button-group {
@@ -192,13 +140,8 @@
             flex-wrap: wrap;
         }
         
-        .canvas-container {
-            margin-top: 20px;
-        }
-        
         .sheet-container {
             margin-bottom: 40px;
-            page-break-inside: avoid;
             background: white;
             padding: 20px;
             border-radius: 8px;
@@ -222,24 +165,23 @@
             font-size: 13px;
         }
         
-        canvas {
+        .svg-container {
             border: 2px solid #333;
             background: white;
             display: block;
             margin: 0 auto;
+            cursor: default;
+            user-select: none;
         }
         
-        .stats {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
+        .svg-container .part-rect { cursor: move; }
+        .svg-container .part-rect:hover rect { opacity: 0.85; }
+        .svg-container .part-rect.selected rect { stroke: #ff0000 !important; stroke-width: 4 !important; }
+        .svg-container .part-rect.invalid rect { stroke: #ff0000 !important; stroke-width: 4 !important; stroke-dasharray: 8 4; }
+        .svg-container .part-rect.debug-current rect { stroke: #ffeb3b !important; stroke-width: 5 !important; filter: drop-shadow(0 0 6px #ffeb3b); }
         
-        .stats h3 {
-            color: #1a237e;
-            margin-bottom: 10px;
-        }
+        .stats { background: #e3f2fd; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .stats h3 { color: #1a237e; margin-bottom: 10px; }
         
         .stats-grid {
             display: grid;
@@ -247,22 +189,9 @@
             gap: 10px;
         }
         
-        .stat-item {
-            background: white;
-            padding: 10px;
-            border-radius: 4px;
-        }
-        
-        .stat-label {
-            font-size: 12px;
-            color: #666;
-        }
-        
-        .stat-value {
-            font-size: 20px;
-            font-weight: bold;
-            color: #1a237e;
-        }
+        .stat-item { background: white; padding: 10px; border-radius: 4px; }
+        .stat-label { font-size: 12px; color: #666; }
+        .stat-value { font-size: 20px; font-weight: bold; color: #1a237e; }
         
         .legend {
             display: flex;
@@ -274,16 +203,111 @@
             border-radius: 4px;
         }
         
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 20px; height: 20px; border: 1px solid #333; }
+        
+        .context-menu {
+            position: fixed;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
         }
         
-        .legend-color {
-            width: 20px;
-            height: 20px;
-            border: 1px solid #333;
+        .context-menu-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .context-menu-item:hover { background: #f5f5f5; }
+        
+        .checkbox-group { display: flex; align-items: center; gap: 8px; }
+        .checkbox-group input[type="checkbox"] { width: auto; }
+        
+        .info-text { font-size: 12px; color: #666; margin-top: 5px; }
+        
+        .warning {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        
+        .dimension-label, .trim-label {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            margin-top: 3px;
+        }
+        
+        .hint {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #e65100;
+        }
+        
+        .form-group-small { margin-bottom: 10px; }
+        .form-group-small label { font-size: 12px; }
+        .form-group-small input { padding: 6px 10px; font-size: 13px; }
+        
+        .debug-panel {
+            background: #f3e5f5;
+            border: 2px solid #6a1b9a;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .debug-panel.active { display: block; }
+        
+        .debug-panel h3 {
+            color: #6a1b9a;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .debug-log {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        
+        .debug-log-entry {
+            padding: 4px 8px;
+            margin: 2px 0;
+            border-radius: 3px;
+            border-left: 3px solid #6a1b9a;
+            background: #fafafa;
+        }
+        
+        .debug-log-entry.error { border-left-color: #c62828; background: #ffebee; color: #c62828; }
+        .debug-log-entry.success { border-left-color: #2e7d32; background: #e8f5e9; }
+        .debug-log-entry.warning { border-left-color: #f57c00; background: #fff3e0; }
+        
+        .debug-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .debug-controls .step-info {
+            flex: 1;
+            font-weight: bold;
+            color: #6a1b9a;
         }
         
         .cut-sequence {
@@ -311,149 +335,335 @@
             border-left: 3px solid #e65100;
         }
         
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-            
-            .panel:first-child,
-            .button-group,
-            .btn {
-                display: none !important;
-            }
-            
-            .main-layout {
-                grid-template-columns: 1fr;
-            }
-            
-            .sheet-container {
-                page-break-inside: avoid;
-                margin-bottom: 20px;
-                box-shadow: none;
-                border: 1px solid #ddd;
-            }
+        .optimization-info {
+            background: #e8f5e9;
+            border: 1px solid #2e7d32;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
         }
         
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .optimization-info strong { color: #2e7d32; }
+        
+        .strategy-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #2e7d32;
+            color: white;
+            border-radius: 3px;
+            font-size: 11px;
+            margin-left: 5px;
         }
         
-        .checkbox-group input[type="checkbox"] {
-            width: auto;
+        /* Печатная версия заявки */
+        .print-order {
+            display: none;
+            background: white;
+            padding: 20px;
+            font-family: 'Times New Roman', serif;
         }
         
-        .info-text {
+        .print-order table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        
+        .print-order th, .print-order td {
+            border: 1px solid #000;
+            padding: 6px 8px;
             font-size: 12px;
-            color: #666;
+        }
+        
+        .print-order th {
+            background: #d9ead3;
+            font-weight: bold;
+        }
+        
+        .print-order .order-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: 2px solid #000;
+            padding: 10px;
+        }
+        
+        .print-order .order-info-row td {
+            padding: 8px;
+        }
+        
+        .print-order .order-notes {
+            font-size: 11px;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        
+        .print-order .order-notes ol {
+            margin-left: 20px;
+        }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .main-layout, .button-group, .btn, .debug-panel, .context-menu { display: none !important; }
+            .print-order { display: block !important; }
+            .sheet-container { page-break-inside: avoid; margin-bottom: 20px; box-shadow: none; border: 1px solid #ddd; }
+            .panel { box-shadow: none; }
+        }
+        
+        .tab-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            background: #f5f5f5;
+            font-size: 13px;
+        }
+        
+        .tab.active {
+            background: white;
+            border-bottom: 2px solid white;
+            margin-bottom: -2px;
+            font-weight: bold;
+            color: #1a237e;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .order-form-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .order-form-section h3 {
+            color: #1a237e;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        .edge-thickness-selector {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
             margin-top: 5px;
         }
         
-        .warning {
-            background: #ffebee;
-            color: #c62828;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 15px 0;
+        .edge-thickness-selector label {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            padding: 3px 8px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            cursor: pointer;
         }
         
-        .dimension-label {
-            font-size: 11px;
-            color: #666;
-            text-align: center;
-            margin-top: 3px;
-        }
+        .edge-thickness-selector input { width: auto; }
         
-        .trim-label {
-            font-size: 11px;
-            color: #666;
-            text-align: center;
+        .edge-thickness-selector label:hover {
+            background: #e3f2fd;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🔧 Программа раскроя листов (Оптимизация материала)</h1>
+        <h1> Программа раскроя листов (Гильотинная оптимизация)</h1>
         
         <div class="main-layout">
             <div class="panel">
-                <h2>📐 Параметры листа</h2>
+                <div class="tab-container">
+                    <div class="tab active" onclick="switchTab('parts')">📋 Детали</div>
+                    <div class="tab" onclick="switchTab('order')">📄 Заявка</div>
+                    <div class="tab" onclick="switchTab('settings')">️ Настройки</div>
+                </div>
                 
-                <div class="form-group">
-                    <label>Размеры листа (мм)</label>
-                    <div class="form-row">
-                        <div>
-                            <input type="number" id="sheetLength" placeholder="Длина" value="2750" min="1">
-                            <div class="dimension-label">Длина</div>
+                <!-- Вкладка Детали -->
+                <div id="tab-parts" class="tab-content active">
+                    <h2>📋 Детали</h2>
+                    
+                    <div class="parts-list" id="partsList">
+                        <div class="parts-header">
+                            <div>№</div>
+                            <div>Длина</div>
+                            <div>Ширина</div>
+                            <div>Кол-во</div>
+                            <div>Текст.</div>
+                            <div>L1</div>
+                            <div>L2</div>
+                            <div>W1/W2</div>
+                            <div></div>
                         </div>
-                        <div>
-                            <input type="number" id="sheetWidth" placeholder="Ширина" value="1830" min="1">
-                            <div class="dimension-label">Ширина</div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="addPart()" style="width: 100%;">+ Добавить деталь</button>
+                </div>
+                
+                <!-- Вкладка Заявка -->
+                <div id="tab-order" class="tab-content">
+                    <h2>📄 Заявка на раскрой</h2>
+                    
+                    <div class="order-form-section">
+                        <h3>1. Заказчик</h3>
+                        <div class="form-group">
+                            <label>Ф.И.О. или название организации</label>
+                            <input type="text" id="orderClient" placeholder="Иванов И.И. / ООО 'Мебель'">
+                        </div>
+                        <div class="form-group">
+                            <label>Номер мобильного телефона</label>
+                            <input type="text" id="orderPhone" placeholder="+7 (___) ___-__-__">
+                        </div>
+                    </div>
+                    
+                    <div class="order-form-section">
+                        <h3>2. Материал</h3>
+                        <div class="form-group">
+                            <label>Полное наименование материала (изготовитель, формат листа, толщина, цвет, тиснение)</label>
+                            <textarea id="orderMaterial" rows="3" placeholder="ЛДСП Egger, 2750×1830×16мм, Дуб Сонома, тиснение синхронное"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="order-form-section">
+                        <h3>3. Кромка</h3>
+                        <div class="form-group">
+                            <label>Полное наименование кромки</label>
+                            <textarea id="orderEdge" rows="2" placeholder="Кромка ПВХ 0,4мм Дуб Сонома"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="order-form-section">
+                        <h3>5. Направление текстуры</h3>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="orderTexture" checked>
+                            <label for="orderTexture">Учитывать направление рисунка по ДЛИНЕ</label>
                         </div>
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label>Подрезки с краёв (мм)</label>
-                    <div class="trim-inputs">
-                        <div>
-                            <input type="number" id="trimTop" placeholder="Верх" value="10" min="0">
-                            <div class="trim-label">Верх</div>
-                        </div>
-                        <div>
-                            <input type="number" id="trimRight" placeholder="Право" value="10" min="0">
-                            <div class="trim-label">Право</div>
-                        </div>
-                        <div>
-                            <input type="number" id="trimBottom" placeholder="Низ" value="10" min="0">
-                            <div class="trim-label">Низ</div>
-                        </div>
-                        <div>
-                            <input type="number" id="trimLeft" placeholder="Лево" value="10" min="0">
-                            <div class="trim-label">Лево</div>
+                <!-- Вкладка Настройки -->
+                <div id="tab-settings" class="tab-content">
+                    <h2>⚙️ Параметры листа</h2>
+                    
+                    <div class="form-group">
+                        <label>Размеры листа (мм)</label>
+                        <div class="form-row">
+                            <div>
+                                <input type="number" id="sheetLength" placeholder="Длина" value="2750" min="1">
+                                <div class="dimension-label">Длина</div>
+                            </div>
+                            <div>
+                                <input type="number" id="sheetWidth" placeholder="Ширина" value="1830" min="1">
+                                <div class="dimension-label">Ширина</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Ширина пропила (мм)</label>
-                    <input type="number" id="bladeWidth" placeholder="Ширина диска/ножа" value="3" min="0" step="0.1">
-                </div>
-                
-                <h2 style="margin-top: 30px;">📋 Детали</h2>
-                
-                <div class="parts-list" id="partsList">
-                    <div class="parts-header">
-                        <div>№</div>
-                        <div>Длина</div>
-                        <div>Ширина</div>
-                        <div>Кол-во/Фикс</div>
-                        <div></div>
+                    
+                    <div class="form-group">
+                        <label>Подрезки с краёв (мм)</label>
+                        <div class="trim-inputs">
+                            <div>
+                                <input type="number" id="trimTop" placeholder="Верх" value="10" min="0">
+                                <div class="trim-label">Верх</div>
+                            </div>
+                            <div>
+                                <input type="number" id="trimRight" placeholder="Право" value="10" min="0">
+                                <div class="trim-label">Право</div>
+                            </div>
+                            <div>
+                                <input type="number" id="trimBottom" placeholder="Низ" value="10" min="0">
+                                <div class="trim-label">Низ</div>
+                            </div>
+                            <div>
+                                <input type="number" id="trimLeft" placeholder="Лево" value="10" min="0">
+                                <div class="trim-label">Лево</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ширина пропила (мм)</label>
+                        <input type="number" id="bladeWidth" placeholder="Ширина диска/ножа" value="3" min="0" step="0.1">
+                        <div class="info-text">Учитывается при каждом резе — материал теряется на ширину диска</div>
+                    </div>
+                    
+                    <div class="form-group-small">
+                        <label>Порог наложения при ручном перемещении (%)</label>
+                        <input type="number" id="overlapThreshold" placeholder="Порог наложения" value="20" min="0" max="100" step="1">
+                        <div class="info-text">При ручном перемещении: меньше порога — скольжение, больше — наложение</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Стратегия оптимизации</label>
+                        <select id="optimizationStrategy">
+                            <option value="auto">🤖 Авто (выбор лучшей из 5 стратегий)</option>
+                            <option value="area">📐 По убыванию площади</option>
+                            <option value="maxside">📏 По убыванию максимальной стороны</option>
+                            <option value="minside">📏 По убыванию минимальной стороны</option>
+                            <option value="perimeter"> По убыванию периметра</option>
+                            <option value="grouped"> Группировка по близким размерам</option>
+                        </select>
+                        <div class="info-text">Авто-режим пробует все стратегии и выбирает результат с наименьшим количеством листов</div>
                     </div>
                 </div>
-                
-                <button class="btn btn-primary" onclick="addPart()" style="width: 100%;">+ Добавить деталь</button>
                 
                 <div class="button-group">
-                    <button class="btn btn-success" onclick="calculate()" style="flex: 1;">🧮 Расчёт</button>
+                    <button class="btn btn-success" onclick="calculate()" style="flex: 1;"> Расчёт</button>
+                    <button class="btn btn-debug" onclick="debugCalculate()" style="flex: 1;">🔍 Дебаг</button>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-excel" onclick="exportExcel()" style="flex: 1;">📊 Экспорт Excel</button>
                     <button class="btn btn-warning" onclick="saveJSON()" style="flex: 1;">💾 Сохранить</button>
-                    <button class="btn btn-secondary" onclick="loadJSON()" style="flex: 1;">📂 Загрузить</button>
                 </div>
                 
                 <div class="button-group">
-                    <button class="btn btn-primary" onclick="window.print()" style="flex: 1;">🖨️ Печать</button>
+                    <button class="btn btn-secondary" onclick="loadJSON()" style="flex: 1;"> Загрузить</button>
+                    <button class="btn btn-primary" onclick="exportSVG()" style="flex: 1;">📄 Экспорт SVG</button>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="printOrder()" style="flex: 1;">🖨️ Печать заявки</button>
                     <button class="btn btn-danger" onclick="clearAll()" style="flex: 1;">🗑️ Очистить</button>
                 </div>
                 
                 <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="handleFileLoad(event)">
+                
+                <div class="hint">
+                     <strong>Гильотинный раскрой:</strong> Каждый рез проходит ОТ КРАЯ ДО КРАЯ текущей заготовки. Перетаскивание деталей мышью, поворот — правый клик или клавиша <strong>R</strong>.
+                </div>
             </div>
             
             <div class="panel">
                 <h2>📊 Результаты расчёта</h2>
+                
+                <div class="debug-panel" id="debugPanel">
+                    <h3>🔍 Режим отладки (пошаговое размещение)</h3>
+                    <div class="debug-controls">
+                        <button class="btn btn-debug" onclick="debugStep(-1)">◀ Назад</button>
+                        <button class="btn btn-debug" onclick="debugStep(1)">Вперёд ▶</button>
+                        <button class="btn btn-secondary" onclick="debugAutoPlay()">▶▶ Авто</button>
+                        <button class="btn btn-secondary" onclick="closeDebug()"> Закрыть</button>
+                        <div class="step-info" id="debugStepInfo">Шаг 0 / 0</div>
+                    </div>
+                    <div class="debug-log" id="debugLog"></div>
+                </div>
+                
                 <div id="statsContainer"></div>
-                <div class="canvas-container" id="canvasContainer">
+                <div id="sheetsContainer">
                     <p style="color: #666; text-align: center; padding: 50px;">
                         Нажмите "Расчёт" для отображения схемы раскроя
                     </p>
@@ -462,10 +672,123 @@
             </div>
         </div>
     </div>
+    
+    <!-- Печатная версия заявки -->
+    <div class="print-order" id="printOrder">
+        <div class="order-title">Заявка на раскрой</div>
+        
+        <table>
+            <tr class="order-info-row">
+                <td colspan="2"><strong>1.</strong></td>
+                <td colspan="5"></td>
+            </tr>
+            <tr>
+                <td colspan="5"><strong>Ф.И.О. или название организации:</strong> <span id="printClient"></span></td>
+                <td colspan="3"><strong>Номер мобильного телефона:</strong> <span id="printPhone"></span></td>
+            </tr>
+            <tr class="order-info-row">
+                <td colspan="2"><strong>2.</strong></td>
+                <td colspan="5"></td>
+            </tr>
+            <tr>
+                <td colspan="8"><strong>Полное наименование материала</strong> (изготовитель, формат листа, толщина, цвет, тиснение):<br>
+                <span id="printMaterial"></span></td>
+            </tr>
+            <tr class="order-info-row">
+                <td colspan="2"><strong>3.</strong></td>
+                <td colspan="5"></td>
+            </tr>
+            <tr>
+                <td colspan="8"><strong>Полное наименование кромки:</strong><br>
+                <span id="printEdge"></span></td>
+            </tr>
+        </table>
+        
+        <div class="order-notes">
+            <ol>
+                <li>Деталировка на раскрой составляется в <strong>мм</strong>. С указанием итогового размера детали (не отнимая кромку).</li>
+                <li>Направление текстуры (рисунка ЛДСП) учитывается по <strong>ДЛИНЕ</strong>.</li>
+                <li>а) +/- учитывать/не учитывать направление рисунка: <span id="printTexture"></span></li>
+                <li>Для сложных деталей (все, что требует фрезеровки/сверления) необходимо предоставить чертеж с указанием всех параметров фрезеровки/присадки. О возможности исполнения уточняйте по тел. 8 963 262 55 83</li>
+            </ol>
+        </div>
+        
+        <h3 style="margin: 20px 0 10px 0; font-size: 16px;">Пример заполнения деталировки:</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2">№ п/п</th>
+                    <th rowspan="2">Длина, L</th>
+                    <th rowspan="2">Ширина, W</th>
+                    <th rowspan="2">Количество</th>
+                    <th rowspan="2">учет текстуры</th>
+                    <th colspan="4">Толщина кромки (0,4мм, 0,8мм, 2мм)</th>
+                    <th rowspan="2">Примечания</th>
+                </tr>
+                <tr>
+                    <th>L1</th>
+                    <th>L2</th>
+                    <th>W1</th>
+                    <th>W2</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>1000</td>
+                    <td>500</td>
+                    <td>2</td>
+                    <td>+</td>
+                    <td>2х19</td>
+                    <td>0,4х19</td>
+                    <td>0,4х19</td>
+                    <td>0,4х19</td>
+                    <td>Чертеж</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h3 style="margin: 20px 0 10px 0; font-size: 16px;">Деталировка:</h3>
+        <table id="printDetailsTable">
+            <thead>
+                <tr>
+                    <th rowspan="2">№ п/п</th>
+                    <th rowspan="2">Длина, L</th>
+                    <th rowspan="2">Ширина, W</th>
+                    <th rowspan="2">Количество</th>
+                    <th rowspan="2">учет текстуры</th>
+                    <th colspan="4">Толщина кромки (0,4мм, 0,8мм, 2мм)</th>
+                    <th rowspan="2">Примечания</th>
+                </tr>
+                <tr>
+                    <th>L1</th>
+                    <th>L2</th>
+                    <th>W1</th>
+                    <th>W2</th>
+                </tr>
+            </thead>
+            <tbody id="printDetailsBody">
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" onclick="rotatePart()">🔄 Повернуть на 90°</div>
+        <div class="context-menu-item" onclick="deletePart()">🗑️ Удалить деталь</div>
+    </div>
 
     <script>
         let parts = [];
         let partIdCounter = 0;
+        let sheets = [];
+        let selectedPart = null;
+        let dragState = null;
+        
+        let debugMode = false;
+        let debugSteps = [];
+        let debugCurrentStep = 0;
+        let debugAutoTimer = null;
+        
         const colors = [
             '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
             '#1abc9c', '#e67e22', '#34495e', '#16a085', '#c0392b',
@@ -478,16 +801,29 @@
             addPart();
         };
 
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
         function addPart() {
             const partId = ++partIdCounter;
-            const part = {
+            parts.push({
                 id: partId,
                 length: 0,
                 width: 0,
                 quantity: 1,
+                texture: false,
+                edgeL1: '',
+                edgeL2: '',
+                edgeW1: '',
+                edgeW2: '',
+                note: '',
                 fixedOrientation: false
-            };
-            parts.push(part);
+            });
             renderPartsList();
         }
 
@@ -499,7 +835,11 @@
         function updatePart(id, field, value) {
             const part = parts.find(p => p.id === id);
             if (part) {
-                part[field] = field === 'fixedOrientation' ? value : parseFloat(value) || 0;
+                if (field === 'texture' || field === 'fixedOrientation') {
+                    part[field] = value;
+                } else {
+                    part[field] = parseFloat(value) || (value === '' ? '' : value);
+                }
             }
         }
 
@@ -517,305 +857,531 @@
                            onchange="updatePart(${part.id}, 'length', this.value)" min="1">
                     <input type="number" placeholder="Ширина" value="${part.width || ''}" 
                            onchange="updatePart(${part.id}, 'width', this.value)" min="1">
-                    <div style="display: flex; gap: 5px; align-items: center;">
-                        <input type="number" placeholder="Кол-во" value="${part.quantity}" 
-                               onchange="updatePart(${part.id}, 'quantity', this.value)" min="1" 
-                               style="width: 60px;">
-                        <label class="checkbox-group" style="margin-left: 5px;">
-                            <input type="checkbox" ${part.fixedOrientation ? 'checked' : ''} 
-                                   onchange="updatePart(${part.id}, 'fixedOrientation', this.checked)">
-                            <span style="font-size: 11px;">Фикс</span>
-                        </label>
+                    <input type="number" placeholder="Кол" value="${part.quantity}" 
+                           onchange="updatePart(${part.id}, 'quantity', this.value)" min="1">
+                    <div style="text-align: center;">
+                        <input type="checkbox" ${part.texture ? 'checked' : ''} 
+                               onchange="updatePart(${part.id}, 'texture', this.checked)" 
+                               title="Учитывать текстуру">
                     </div>
-                    <button class="btn btn-danger" onclick="removePart(${part.id})">×</button>
+                    <input type="text" placeholder="L1" value="${part.edgeL1 || ''}" 
+                           onchange="updatePart(${part.id}, 'edgeL1', this.value)" 
+                           style="font-size: 10px;">
+                    <input type="text" placeholder="L2" value="${part.edgeL2 || ''}" 
+                           onchange="updatePart(${part.id}, 'edgeL2', this.value)"
+                           style="font-size: 10px;">
+                    <input type="text" placeholder="W1/W2" value="${part.edgeW1 || ''}" 
+                           onchange="updatePart(${part.id}, 'edgeW1', this.value)"
+                           style="font-size: 10px;">
+                    <button class="btn btn-danger" onclick="removePart(${part.id})" style="padding: 4px 8px;">×</button>
                 </div>
             `}).join('');
             
             container.innerHTML = header.outerHTML + partsHTML;
         }
 
-        // Улучшенный гильотинный алгоритм с приоритетом на экономию материала
+        // ===== ГИЛЬОТИННЫЙ АЛГОРИТМ РАСКРОЯ =====
         class GuillotinePacker {
             constructor(width, height, bladeWidth) {
                 this.width = width;
                 this.height = height;
                 this.bladeWidth = bladeWidth;
-                this.root = { x: 0, y: 0, w: width, h: height, used: false };
-                this.parts = [];
+                this.freeStocks = [{ x: 0, y: 0, w: width, h: height, id: 0 }];
+                this.nextStockId = 1;
+                this.placedParts = [];
                 this.cuts = [];
                 this.cutNumber = 0;
             }
 
-            insert(width, height, allowRotation, partId, partNumber) {
-                const node = this.findBestNode(width, height, allowRotation);
-                if (!node) return null;
+            findBestStock(pw, ph, allowRotation) {
+                let best = null;
+                let bestScore = Infinity;
 
-                let rotated = false;
-                let placeWidth = width;
-                let placeHeight = height;
-
-                if (allowRotation && width > node.w && height <= node.w && width <= node.h) {
-                    placeWidth = height;
-                    placeHeight = width;
-                    rotated = true;
+                for (const stock of this.freeStocks) {
+                    if (pw <= stock.w && ph <= stock.h) {
+                        const score = this.scoreStock(stock, pw, ph);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = { stock, width: pw, height: ph, rotated: false };
+                        }
+                    }
+                    if (allowRotation && ph <= stock.w && pw <= stock.h && pw !== ph) {
+                        const score = this.scoreStock(stock, ph, pw);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = { stock, width: ph, height: pw, rotated: true };
+                        }
+                    }
                 }
+                return best;
+            }
 
-                placeWidth += this.bladeWidth;
-                placeHeight += this.bladeWidth;
+            scoreStock(stock, pw, ph) {
+                const stockArea = stock.w * stock.h;
+                const partArea = pw * ph;
+                const waste = stockArea - partArea;
+                const leftoverW = stock.w - pw;
+                const leftoverH = stock.h - ph;
+                const thinPenalty = (leftoverW > 0 && leftoverW < 50 ? 10000 : 0) +
+                                    (leftoverH > 0 && leftoverH < 50 ? 10000 : 0);
+                return waste + thinPenalty;
+            }
 
-                const placedNode = this.splitNode(node, placeWidth, placeHeight);
+            chooseCutDirection(stock, pw, ph) {
+                const rightW = stock.w - pw - this.bladeWidth;
+                const bottomH = stock.h - ph - this.bladeWidth;
                 
+                const verticalRightArea = rightW > 0 ? rightW * stock.h : 0;
+                const verticalBottomArea = bottomH > 0 ? pw * bottomH : 0;
+                const verticalTotal = verticalRightArea + verticalBottomArea;
+                
+                const horizontalBottomArea = bottomH > 0 ? stock.w * bottomH : 0;
+                const horizontalRightArea = rightW > 0 ? rightW * ph : 0;
+                const horizontalTotal = horizontalBottomArea + horizontalRightArea;
+                
+                if (rightW <= 0) return false;
+                if (bottomH <= 0) return true;
+                
+                if (verticalTotal > horizontalTotal * 1.05) return true;
+                if (horizontalTotal > verticalTotal * 1.05) return false;
+                
+                const verticalMaxDim = Math.max(rightW, stock.h);
+                const verticalMinDim = Math.min(rightW, stock.h);
+                const verticalRatio = verticalMaxDim / Math.max(1, verticalMinDim);
+                
+                const horizontalMaxDim = Math.max(stock.w, bottomH);
+                const horizontalMinDim = Math.min(stock.w, bottomH);
+                const horizontalRatio = horizontalMaxDim / Math.max(1, horizontalMinDim);
+                
+                return verticalRatio < horizontalRatio;
+            }
+
+            insert(pw, ph, allowRotation, partId, partNumber) {
+                const best = this.findBestStock(pw, ph, allowRotation);
+                if (!best) return null;
+
+                const { stock } = best;
+                const actualW = best.width;
+                const actualH = best.height;
+                const rotated = best.rotated;
+
                 const part = {
-                    x: placedNode.x,
-                    y: placedNode.y,
-                    width: width,
-                    height: height,
+                    x: stock.x,
+                    y: stock.y,
+                    width: actualW,
+                    height: actualH,
                     rotated: rotated,
                     partId: partId,
-                    partNumber: partNumber
+                    partNumber: partNumber,
+                    stockId: stock.id
                 };
-                
-                this.parts.push(part);
+
+                this.placedParts.push(part);
+
+                const stockIdx = this.freeStocks.indexOf(stock);
+                this.freeStocks.splice(stockIdx, 1);
+
+                const cutVertical = this.chooseCutDirection(stock, actualW, actualH);
+
+                if (cutVertical) {
+                    const cutX = stock.x + actualW;
+                    this.cutNumber++;
+                    this.cuts.push({
+                        number: this.cutNumber,
+                        type: 'vertical',
+                        x: cutX,
+                        y1: stock.y,
+                        y2: stock.y + stock.h,
+                        length: stock.h,
+                        stockId: stock.id
+                    });
+
+                    const rightW = stock.w - actualW - this.bladeWidth;
+                    if (rightW > 0.1) {
+                        this.freeStocks.push({
+                            x: cutX + this.bladeWidth,
+                            y: stock.y,
+                            w: rightW,
+                            h: stock.h,
+                            id: this.nextStockId++
+                        });
+                    }
+
+                    const bottomH = stock.h - actualH - this.bladeWidth;
+                    if (bottomH > 0.1) {
+                        this.freeStocks.push({
+                            x: stock.x,
+                            y: stock.y + actualH + this.bladeWidth,
+                            w: actualW,
+                            h: bottomH,
+                            id: this.nextStockId++
+                        });
+                    }
+                } else {
+                    const cutY = stock.y + actualH;
+                    this.cutNumber++;
+                    this.cuts.push({
+                        number: this.cutNumber,
+                        type: 'horizontal',
+                        y: cutY,
+                        x1: stock.x,
+                        x2: stock.x + stock.w,
+                        length: stock.w,
+                        stockId: stock.id
+                    });
+
+                    const bottomH = stock.h - actualH - this.bladeWidth;
+                    if (bottomH > 0.1) {
+                        this.freeStocks.push({
+                            x: stock.x,
+                            y: cutY + this.bladeWidth,
+                            w: stock.w,
+                            h: bottomH,
+                            id: this.nextStockId++
+                        });
+                    }
+
+                    const rightW = stock.w - actualW - this.bladeWidth;
+                    if (rightW > 0.1) {
+                        this.freeStocks.push({
+                            x: stock.x + actualW + this.bladeWidth,
+                            y: stock.y,
+                            w: rightW,
+                            h: actualH,
+                            id: this.nextStockId++
+                        });
+                    }
+                }
+
                 return part;
             }
 
-            findBestNode(w, h, allowRotation) {
-                let bestNode = null;
-                let bestScore = Infinity;
-
-                const searchNode = (node) => {
-                    if (node.used) {
-                        if (node.right) searchNode(node.right);
-                        if (node.down) searchNode(node.down);
-                        return;
-                    }
-
-                    if (w <= node.w && h <= node.h) {
-                        const score = this.calculateScore(node, w, h);
-                        if (score < bestScore) {
-                            bestScore = score;
-                            bestNode = node;
-                        }
-                    }
-
-                    if (allowRotation && h <= node.w && w <= node.h) {
-                        const score = this.calculateScore(node, h, w);
-                        if (score < bestScore) {
-                            bestScore = score;
-                            bestNode = node;
-                        }
-                    }
-                };
-
-                searchNode(this.root);
-                return bestNode;
-            }
-
-            calculateScore(node, w, h) {
-                const waste = (node.w * node.h) - (w * h);
-                const shortSide = Math.min(node.w - w, node.h - h);
-                return waste + shortSide;
-            }
-
-            splitNode(node, w, h) {
-                node.used = true;
-                
-                const horizontalWaste = (node.w - w) * node.h;
-                const verticalWaste = node.w * (node.h - h);
-
-                if (horizontalWaste <= verticalWaste) {
-                    node.right = {
-                        x: node.x + w,
-                        y: node.y,
-                        w: node.w - w,
-                        h: h,
-                        used: false
-                    };
-                    
-                    node.down = {
-                        x: node.x,
-                        y: node.y + h,
-                        w: node.w,
-                        h: node.h - h,
-                        used: false
-                    };
-                } else {
-                    node.down = {
-                        x: node.x,
-                        y: node.y + h,
-                        w: w,
-                        h: node.h - h,
-                        used: false
-                    };
-                    
-                    node.right = {
-                        x: node.x + w,
-                        y: node.y,
-                        w: node.w - w,
-                        h: node.h,
-                        used: false
-                    };
-                }
-                
-                this.generateCuts(node, w, h);
-                return node;
-            }
-
-            generateCuts(node, w, h) {
-                if (w < node.w) {
-                    this.cuts.push({
-                        number: 0,
-                        type: 'vertical',
-                        x: node.x + w,
-                        y: node.y,
-                        length: Math.max(h, node.h - h),
-                        from: { x: node.x + w, y: node.y },
-                        to: { x: node.x + w, y: node.y + Math.max(h, node.h - h) }
-                    });
-                }
-                
-                if (h < node.h) {
-                    this.cuts.push({
-                        number: 0,
-                        type: 'horizontal',
-                        x: node.x,
-                        y: node.y + h,
-                        length: Math.max(w, node.w - w),
-                        from: { x: node.x, y: node.y + h },
-                        to: { x: node.x + Math.max(w, node.w - w), y: node.y + h }
-                    });
-                }
-            }
-
-            optimizeCuts() {
-                this.cuts.sort((a, b) => {
-                    const aFull = a.length >= Math.max(this.width, this.height) * 0.9;
-                    const bFull = b.length >= Math.max(this.width, this.height) * 0.9;
-                    if (aFull && !bFull) return -1;
-                    if (!aFull && bFull) return 1;
-                    return b.length - a.length;
-                });
-                
-                this.cuts.forEach((cut, index) => {
-                    cut.number = index + 1;
-                });
+            getFreeArea() {
+                return this.freeStocks.reduce((sum, s) => sum + s.w * s.h, 0);
             }
         }
 
-        function calculate() {
-            const sheetLength = parseFloat(document.getElementById('sheetLength').value);
-            const sheetWidth = parseFloat(document.getElementById('sheetWidth').value);
-            const trimTop = parseFloat(document.getElementById('trimTop').value) || 0;
-            const trimRight = parseFloat(document.getElementById('trimRight').value) || 0;
-            const trimBottom = parseFloat(document.getElementById('trimBottom').value) || 0;
-            const trimLeft = parseFloat(document.getElementById('trimLeft').value) || 0;
-            const bladeWidth = parseFloat(document.getElementById('bladeWidth').value) || 0;
+        // ===== СТРАТЕГИИ СОРТИРОВКИ ДЕТАЛЕЙ =====
+        // Ключевая оптимизация: пробуем несколько стратегий и выбираем лучшую
+        
+        function sortPartsByArea(allParts) {
+            return [...allParts].sort((a, b) => (b.length * b.width) - (a.length * a.width));
+        }
+        
+        function sortPartsByMaxSide(allParts) {
+            return [...allParts].sort((a, b) => {
+                const aMax = Math.max(a.length, a.width);
+                const bMax = Math.max(b.length, b.width);
+                if (bMax !== aMax) return bMax - aMax;
+                return (b.length * b.width) - (a.length * a.width);
+            });
+        }
+        
+        function sortPartsByMinSide(allParts) {
+            return [...allParts].sort((a, b) => {
+                const aMin = Math.min(a.length, a.width);
+                const bMin = Math.min(b.length, b.width);
+                if (bMin !== aMin) return bMin - aMin;
+                return (b.length * b.width) - (a.length * a.width);
+            });
+        }
+        
+        function sortPartsByPerimeter(allParts) {
+            return [...allParts].sort((a, b) => {
+                const aP = 2 * (a.length + a.width);
+                const bP = 2 * (b.length + b.width);
+                if (bP !== aP) return bP - aP;
+                return (b.length * b.width) - (a.length * a.width);
+            });
+        }
+        
+        // Группировка по близким размерам: детали с похожими длинами/ширинами размещаются вместе
+        function sortPartsGrouped(allParts) {
+            const sorted = [...allParts].sort((a, b) => {
+                const aMax = Math.max(a.length, a.width);
+                const bMax = Math.max(b.length, b.width);
+                return bMax - aMax;
+            });
+            
+            // Группируем детали с близкими максимальными сторонами (в пределах 10%)
+            const groups = [];
+            sorted.forEach(part => {
+                const partMax = Math.max(part.length, part.width);
+                let placed = false;
+                for (const group of groups) {
+                    const groupMax = group.representative;
+                    if (Math.abs(partMax - groupMax) / groupMax < 0.1) {
+                        group.parts.push(part);
+                        placed = true;
+                        break;
+                    }
+                }
+                if (!placed) {
+                    groups.push({ representative: partMax, parts: [part] });
+                }
+            });
+            
+            // Сортируем группы по убыванию representative
+            groups.sort((a, b) => b.representative - a.representative);
+            
+            // Внутри каждой группы сортируем по площади
+            const result = [];
+            groups.forEach(group => {
+                group.parts.sort((a, b) => (b.length * b.width) - (a.length * a.width));
+                result.push(...group.parts);
+            });
+            
+            return result;
+        }
 
-            if (!sheetLength || !sheetWidth) {
+        function getSortedParts(strategy, allParts) {
+            switch(strategy) {
+                case 'area': return sortPartsByArea(allParts);
+                case 'maxside': return sortPartsByMaxSide(allParts);
+                case 'minside': return sortPartsByMinSide(allParts);
+                case 'perimeter': return sortPartsByPerimeter(allParts);
+                case 'grouped': return sortPartsGrouped(allParts);
+                default: return sortPartsByArea(allParts);
+            }
+        }
+
+        // Запуск алгоритма размещения с конкретной стратегией
+        function runPlacement(sortedParts, params) {
+            const availableLength = params.sheetLength - params.trimLeft - params.trimRight;
+            const availableWidth = params.sheetWidth - params.trimTop - params.trimBottom;
+            
+            const localSheets = [];
+            const unplaced = [];
+            
+            sortedParts.forEach(part => {
+                let placed = false;
+                
+                for (let sheet of localSheets) {
+                    const result = sheet.packer.insert(
+                        part.length, part.width,
+                        !part.fixedOrientation,
+                        part.originalId, part.partNumber
+                    );
+                    
+                    if (result) {
+                        result.x += params.trimLeft;
+                        result.y += params.trimTop;
+                        // Смещаем резы
+                        const lastCut = sheet.packer.cuts[sheet.packer.cuts.length - 1];
+                        if (lastCut) {
+                            if (lastCut.type === 'vertical') {
+                                lastCut.x += params.trimLeft;
+                                lastCut.y1 += params.trimTop;
+                                lastCut.y2 += params.trimTop;
+                            } else {
+                                lastCut.y += params.trimTop;
+                                lastCut.x1 += params.trimLeft;
+                                lastCut.x2 += params.trimLeft;
+                            }
+                        }
+                        sheet.parts.push(result);
+                        placed = true;
+                        break;
+                    }
+                }
+                
+                if (!placed) {
+                    const packer = new GuillotinePacker(availableLength, availableWidth, params.bladeWidth);
+                    const result = packer.insert(
+                        part.length, part.width,
+                        !part.fixedOrientation,
+                        part.originalId, part.partNumber
+                    );
+                    
+                    if (result) {
+                        result.x += params.trimLeft;
+                        result.y += params.trimTop;
+                        const lastCut = packer.cuts[packer.cuts.length - 1];
+                        if (lastCut) {
+                            if (lastCut.type === 'vertical') {
+                                lastCut.x += params.trimLeft;
+                                lastCut.y1 += params.trimTop;
+                                lastCut.y2 += params.trimTop;
+                            } else {
+                                lastCut.y += params.trimTop;
+                                lastCut.x1 += params.trimLeft;
+                                lastCut.x2 += params.trimLeft;
+                            }
+                        }
+                        localSheets.push({
+                            packer: packer,
+                            parts: [result],
+                            sheetLength: params.sheetLength,
+                            sheetWidth: params.sheetWidth
+                        });
+                    } else {
+                        unplaced.push(part);
+                    }
+                }
+            });
+            
+            const totalArea = localSheets.length * params.sheetLength * params.sheetWidth;
+            const usedArea = localSheets.reduce((sum, sheet) => {
+                return sum + sheet.parts.reduce((s, p) => s + p.width * p.height, 0);
+            }, 0);
+            const efficiency = totalArea > 0 ? (usedArea / totalArea) : 0;
+            
+            return {
+                sheets: localSheets,
+                unplaced: unplaced,
+                sheetCount: localSheets.length,
+                efficiency: efficiency,
+                usedArea: usedArea
+            };
+        }
+
+        // Главная функция расчёта с автовыбором стратегии
+        function calculate() {
+            const params = getSheetParams();
+            if (!params.sheetLength || !params.sheetWidth) {
                 alert('Укажите размеры листа!');
                 return;
             }
 
-            const validParts = parts.filter(p => p.length > 0 && p.width > 0 && p.quantity > 0);
+            const { validParts, allParts } = preparePartsForPlacement();
             if (validParts.length === 0) {
                 alert('Добавьте хотя бы одну деталь!');
                 return;
             }
 
-            const allParts = [];
-            let partNum = 0;
-            validParts.forEach(part => {
-                partNum++;
-                for (let i = 0; i < part.quantity; i++) {
-                    allParts.push({
-                        ...part,
-                        originalId: part.id,
-                        partNumber: partNum
-                    });
-                }
-            });
-
-            allParts.sort((a, b) => (b.length * b.width) - (a.length * a.width));
-
-            const availableLength = sheetLength - trimLeft - trimRight;
-            const availableWidth = sheetWidth - trimTop - trimBottom;
+            const availableLength = params.sheetLength - params.trimLeft - params.trimRight;
+            const availableWidth = params.sheetWidth - params.trimTop - params.trimBottom;
 
             if (availableLength <= 0 || availableWidth <= 0) {
                 alert('Подрезки слишком большие для данного листа!');
                 return;
             }
 
-            const sheets = [];
-            let unplacedParts = [];
-
-            allParts.forEach(part => {
-                let placed = false;
-
-                for (let sheet of sheets) {
-                    const result = sheet.packer.insert(
-                        part.length,
-                        part.width,
-                        !part.fixedOrientation,
-                        part.originalId,
-                        part.partNumber
-                    );
-
-                    if (result) {
-                        result.x += trimLeft;
-                        result.y += trimTop;
-                        sheet.parts.push(result);
-                        placed = true;
-                        break;
-                    }
-                }
-
-                if (!placed) {
-                    const packer = new GuillotinePacker(availableLength, availableWidth, bladeWidth);
-                    const result = packer.insert(
-                        part.length,
-                        part.width,
-                        !part.fixedOrientation,
-                        part.originalId,
-                        part.partNumber
-                    );
-
-                    if (result) {
-                        result.x += trimLeft;
-                        result.y += trimTop;
-                        
-                        const newSheet = {
-                            packer: packer,
-                            parts: [result]
-                        };
-                        sheets.push(newSheet);
-                    } else {
-                        unplacedParts.push(part);
-                    }
-                }
-            });
-
-            sheets.forEach(sheet => {
-                sheet.packer.optimizeCuts();
-            });
-
-            displayResults(sheets, sheetLength, sheetWidth, unplacedParts, allParts.length, bladeWidth);
+            const strategy = document.getElementById('optimizationStrategy').value;
+            let bestResult = null;
+            let bestStrategyName = '';
+            let strategyResults = [];
+            
+            if (strategy === 'auto') {
+                // Пробуем все стратегии и выбираем лучшую
+                const strategies = ['area', 'maxside', 'minside', 'perimeter', 'grouped'];
+                const strategyNames = {
+                    'area': 'По площади',
+                    'maxside': 'По макс. стороне',
+                    'minside': 'По мин. стороне',
+                    'perimeter': 'По периметру',
+                    'grouped': 'Группировка'
+                };
+                
+                strategies.forEach(strat => {
+                    const sorted = getSortedParts(strat, allParts);
+                    const result = runPlacement(sorted, params);
+                    strategyResults.push({
+                        strategy: strat,
+                        name: strategyNames[strat],
+                        ...result
+                    });
+                });
+                
+                // Сортируем результаты: сначала по количеству листов (меньше = лучше), 
+                // потом по эффективности (больше = лучше), потом по количеству неразмещённых
+                strategyResults.sort((a, b) => {
+                    if (a.sheetCount !== b.sheetCount) return a.sheetCount - b.sheetCount;
+                    if (a.unplaced.length !== b.unplaced.length) return a.unplaced.length - b.unplaced.length;
+                    return b.efficiency - a.efficiency;
+                });
+                
+                bestResult = strategyResults[0];
+                bestStrategyName = bestResult.name;
+                
+                // Показываем сравнение стратегий
+                console.log('=== Сравнение стратегий ===');
+                strategyResults.forEach(r => {
+                    console.log(`${r.name}: листов=${r.sheetCount}, эффективность=${(r.efficiency*100).toFixed(1)}%, не размещено=${r.unplaced.length}`);
+                });
+            } else {
+                const sorted = getSortedParts(strategy, allParts);
+                bestResult = runPlacement(sorted, params);
+                const strategyNames = {
+                    'area': 'По площади',
+                    'maxside': 'По макс. стороне',
+                    'minside': 'По мин. стороне',
+                    'perimeter': 'По периметру',
+                    'grouped': 'Группировка'
+                };
+                bestStrategyName = strategyNames[strategy];
+            }
+            
+            sheets = bestResult.sheets;
+            validateAllParts();
+            displayResults(params.sheetLength, params.sheetWidth, bestResult.unplaced, allParts.length, bestStrategyName, strategyResults);
         }
 
-        function displayResults(sheets, sheetLength, sheetWidth, unplacedParts, totalParts, bladeWidth) {
+        function validateAllParts() {
+            const params = getSheetParams();
+            sheets.forEach(sheet => {
+                sheet.parts.forEach(part => {
+                    if (part.x + part.width > params.sheetLength + 0.01) {
+                        part.x = params.sheetLength - part.width;
+                    }
+                    if (part.y + part.height > params.sheetWidth + 0.01) {
+                        part.y = params.sheetWidth - part.height;
+                    }
+                    if (part.x < 0) part.x = 0;
+                    if (part.y < 0) part.y = 0;
+                });
+            });
+        }
+
+        function displayResults(sheetLength, sheetWidth, unplacedParts, totalParts, bestStrategyName, strategyResults) {
             const statsContainer = document.getElementById('statsContainer');
-            const canvasContainer = document.getElementById('canvasContainer');
             const legendContainer = document.getElementById('legendContainer');
 
-            const totalCuts = sheets.reduce((sum, sheet) => sum + sheet.packer.cuts.length, 0);
             const totalArea = sheets.length * sheetLength * sheetWidth;
             const usedArea = sheets.reduce((sum, sheet) => {
                 return sum + sheet.parts.reduce((s, p) => s + p.width * p.height, 0);
             }, 0);
+            const totalCuts = sheets.reduce((sum, sheet) => sum + (sheet.packer?.cuts.length || 0), 0);
             const efficiency = totalArea > 0 ? ((usedArea / totalArea) * 100).toFixed(1) : 0;
 
+            let optimizationHTML = '';
+            if (strategyResults && strategyResults.length > 1) {
+                optimizationHTML = `
+                    <div class="optimization-info">
+                        <strong>🏆 Выбрана стратегия: ${bestStrategyName}</strong>
+                        <div style="margin-top: 8px; font-size: 12px;">
+                            <strong>Сравнение всех стратегий:</strong>
+                            <table style="width: 100%; margin-top: 5px; border-collapse: collapse; font-size: 11px;">
+                                <tr style="background: #c8e6c9;">
+                                    <th style="padding: 4px; border: 1px solid #999;">Стратегия</th>
+                                    <th style="padding: 4px; border: 1px solid #999;">Листов</th>
+                                    <th style="padding: 4px; border: 1px solid #999;">Эффективность</th>
+                                    <th style="padding: 4px; border: 1px solid #999;">Не размещено</th>
+                                </tr>
+                                ${strategyResults.map((r, i) => `
+                                    <tr style="${i === 0 ? 'background: #e8f5e9; font-weight: bold;' : ''}">
+                                        <td style="padding: 4px; border: 1px solid #999;">${r.name}${i === 0 ? ' ⭐' : ''}</td>
+                                        <td style="padding: 4px; border: 1px solid #999; text-align: center;">${r.sheetCount}</td>
+                                        <td style="padding: 4px; border: 1px solid #999; text-align: center;">${(r.efficiency*100).toFixed(1)}%</td>
+                                        <td style="padding: 4px; border: 1px solid #999; text-align: center;">${r.unplaced.length}</td>
+                                    </tr>
+                                `).join('')}
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else {
+                optimizationHTML = `
+                    <div class="optimization-info">
+                        <strong>📐 Стратегия: ${bestStrategyName}</strong>
+                    </div>
+                `;
+            }
+
             statsContainer.innerHTML = `
+                ${optimizationHTML}
                 <div class="stats">
-                    <h3>📈 Статистика</h3>
+                    <h3> Статистика</h3>
                     <div class="stats-grid">
                         <div class="stat-item">
                             <div class="stat-label">Листов использовано</div>
@@ -833,168 +1399,28 @@
                             <div class="stat-label">Эффективность</div>
                             <div class="stat-value">${efficiency}%</div>
                         </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Площадь деталей</div>
+                            <div class="stat-value">${(usedArea/1000000).toFixed(2)} м²</div>
+                        </div>
                     </div>
                 </div>
             `;
 
-            canvasContainer.innerHTML = '';
-            const maxDim = Math.max(sheetLength, sheetWidth);
-            const scale = Math.min(700 / maxDim, 1);
+            renderAllSheets();
 
-            sheets.forEach((sheet, index) => {
-                const container = document.createElement('div');
-                container.className = 'sheet-container';
-
-                const header = document.createElement('div');
-                header.className = 'sheet-header';
-                header.innerHTML = `
-                    <div>Лист ${index + 1} из ${sheets.length}</div>
-                    <div class="sheet-info">
-                        <div>Деталей: ${sheet.parts.length}</div>
-                        <div>Резов: ${sheet.packer.cuts.length}</div>
-                        <div>Размер: ${sheetLength}×${sheetWidth} мм</div>
-                    </div>
-                `;
-                container.appendChild(header);
-
-                const canvas = document.createElement('canvas');
-                canvas.width = sheetLength * scale;
-                canvas.height = sheetWidth * scale;
-                const ctx = canvas.getContext('2d');
-
-                ctx.fillStyle = '#fafafa';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                const trimTop = parseFloat(document.getElementById('trimTop').value) || 0;
-                const trimRight = parseFloat(document.getElementById('trimRight').value) || 0;
-                const trimBottom = parseFloat(document.getElementById('trimBottom').value) || 0;
-                const trimLeft = parseFloat(document.getElementById('trimLeft').value) || 0;
-
-                if (trimTop > 0) {
-                    ctx.fillStyle = '#bdbdbd';
-                    ctx.fillRect(0, 0, canvas.width, trimTop * scale);
-                }
-                if (trimBottom > 0) {
-                    ctx.fillStyle = '#bdbdbd';
-                    ctx.fillRect(0, canvas.height - trimBottom * scale, canvas.width, trimBottom * scale);
-                }
-                if (trimLeft > 0) {
-                    ctx.fillStyle = '#bdbdbd';
-                    ctx.fillRect(0, 0, trimLeft * scale, canvas.height);
-                }
-                if (trimRight > 0) {
-                    ctx.fillStyle = '#bdbdbd';
-                    ctx.fillRect(canvas.width - trimRight * scale, 0, trimRight * scale, canvas.height);
-                }
-
-                sheet.parts.forEach(part => {
-                    const color = colors[part.partId % colors.length];
-                    
-                    ctx.fillStyle = color;
-                    ctx.fillRect(
-                        part.x * scale,
-                        part.y * scale,
-                        part.width * scale,
-                        part.height * scale
-                    );
-
-                    ctx.strokeStyle = '#1a237e';
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(
-                        part.x * scale,
-                        part.y * scale,
-                        part.width * scale,
-                        part.height * scale
-                    );
-
-                    if (part.width * scale > 25 && part.height * scale > 20) {
-                        ctx.fillStyle = 'white';
-                        ctx.font = 'bold 14px Arial';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(
-                            part.partNumber.toString(),
-                            part.x * scale + (part.width * scale) / 2,
-                            part.y * scale + (part.height * scale) / 2
-                        );
-                        
-                        if (part.rotated) {
-                            ctx.font = '10px Arial';
-                            ctx.fillText('↻', part.x * scale + (part.width * scale) - 10, 
-                                        part.y * scale + (part.height * scale) - 8);
-                        }
-                    }
-                });
-
-                ctx.strokeStyle = '#e65100';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 3]);
-                
-                sheet.packer.cuts.forEach(cut => {
-                    ctx.beginPath();
-                    ctx.moveTo(cut.from.x * scale, cut.from.y * scale);
-                    ctx.lineTo(cut.to.x * scale, cut.to.y * scale);
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#fff';
-                    ctx.strokeStyle = '#e65100';
-                    ctx.lineWidth = 3;
-                    ctx.font = 'bold 12px Arial';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    const midX = (cut.from.x + cut.to.x) / 2 * scale;
-                    const midY = (cut.from.y + cut.to.y) / 2 * scale;
-                    
-                    ctx.strokeText(cut.number.toString(), midX, midY);
-                    ctx.fillText(cut.number.toString(), midX, midY);
-                });
-                
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = '#333';
-                ctx.font = '11px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText(`${sheetLength} мм`, canvas.width / 2, canvas.height + 20);
-                
-                ctx.save();
-                ctx.translate(-20, canvas.height / 2);
-                ctx.rotate(-Math.PI / 2);
-                ctx.fillText(`${sheetWidth} мм`, 0, 0);
-                ctx.restore();
-
-                container.appendChild(canvas);
-
-                const cutSequence = document.createElement('div');
-                cutSequence.className = 'cut-sequence';
-                cutSequence.innerHTML = `
-                    <h4>🔪 Последовательность резов:</h4>
-                    <div class="cut-list">
-                        ${sheet.packer.cuts.map(cut => `
-                            <div class="cut-item">
-                                <strong>Рез #${cut.number}:</strong> 
-                                ${cut.type === 'vertical' ? 'Вертикальный' : 'Горизонтальный'} 
-                                на ${cut.type === 'vertical' ? `X = ${cut.x} мм` : `Y = ${cut.y} мм`}, 
-                                длина ${cut.length.toFixed(0)} мм
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
-                container.appendChild(cutSequence);
-
-                canvasContainer.appendChild(container);
-            });
-
+            const sheetsContainer = document.getElementById('sheetsContainer');
             if (unplacedParts.length > 0) {
                 const warning = document.createElement('div');
                 warning.className = 'warning';
                 warning.innerHTML = `
-                    <strong>⚠️ Не удалось разместить ${unplacedParts.length} деталей:</strong>
+                    <strong>️ Не удалось разместить ${unplacedParts.length} деталей:</strong>
                     <ul style="margin-top: 10px; margin-left: 20px;">
                         ${unplacedParts.slice(0, 10).map(p => `<li>Деталь #${p.partNumber}: ${p.length}×${p.width} мм</li>`).join('')}
                         ${unplacedParts.length > 10 ? `<li>... и ещё ${unplacedParts.length - 10}</li>` : ''}
                     </ul>
                 `;
-                canvasContainer.appendChild(warning);
+                sheetsContainer.appendChild(warning);
             }
 
             const uniquePartIds = [...new Set(validParts.map(p => p.id))];
@@ -1002,7 +1428,7 @@
             legendContainer.innerHTML = `
                 <div class="legend">
                     <strong>Легенда:</strong>
-                    ${uniquePartIds.map((id, idx) => {
+                    ${uniquePartIds.map((id) => {
                         partNum++;
                         const part = validParts.find(p => p.id === id);
                         return `
@@ -1016,12 +1442,1071 @@
                         <div class="legend-color" style="background: #bdbdbd"></div>
                         <span>Подрезка</span>
                     </div>
+                    <div class="legend-item">
+                        <div style="width: 20px; height: 2px; background: #e65100; border-top: 2px dashed #e65100;"></div>
+                        <span>Линия реза</span>
+                    </div>
                 </div>
             `;
         }
 
+        function preparePartsForPlacement() {
+            const validParts = parts.filter(p => p.length > 0 && p.width > 0 && p.quantity > 0);
+            const allParts = [];
+            let partNum = 0;
+            validParts.forEach(part => {
+                partNum++;
+                for (let i = 0; i < part.quantity; i++) {
+                    allParts.push({
+                        ...part,
+                        originalId: part.id,
+                        partNumber: partNum
+                    });
+                }
+            });
+            return { validParts, allParts };
+        }
+
+        function getSheetParams() {
+            return {
+                sheetLength: parseFloat(document.getElementById('sheetLength').value),
+                sheetWidth: parseFloat(document.getElementById('sheetWidth').value),
+                trimTop: parseFloat(document.getElementById('trimTop').value) || 0,
+                trimRight: parseFloat(document.getElementById('trimRight').value) || 0,
+                trimBottom: parseFloat(document.getElementById('trimBottom').value) || 0,
+                trimLeft: parseFloat(document.getElementById('trimLeft').value) || 0,
+                bladeWidth: parseFloat(document.getElementById('bladeWidth').value) || 0
+            };
+        }
+
+        function renderAllSheets() {
+            const sheetsContainer = document.getElementById('sheetsContainer');
+            const params = getSheetParams();
+            const maxDim = Math.max(params.sheetLength, params.sheetWidth);
+            const scale = Math.min(700 / maxDim, 1);
+
+            const warnings = sheetsContainer.querySelectorAll('.warning');
+            
+            sheetsContainer.innerHTML = '';
+
+            sheets.forEach((sheet, index) => {
+                const container = document.createElement('div');
+                container.className = 'sheet-container';
+
+                const header = document.createElement('div');
+                header.className = 'sheet-header';
+                header.innerHTML = `
+                    <div>Лист ${index + 1} из ${sheets.length}</div>
+                    <div class="sheet-info">
+                        <div>Деталей: ${sheet.parts.length}</div>
+                        <div>Резов: ${sheet.packer?.cuts.length || 0}</div>
+                        <div>Размер: ${params.sheetLength}×${params.sheetWidth} мм</div>
+                    </div>
+                `;
+                container.appendChild(header);
+
+                const svg = createSVG(sheet, params.sheetLength, params.sheetWidth, scale, index);
+                container.appendChild(svg);
+
+                if (sheet.packer && sheet.packer.cuts.length > 0) {
+                    const cutSeq = document.createElement('div');
+                    cutSeq.className = 'cut-sequence';
+                    cutSeq.innerHTML = `
+                        <h4> Последовательность резов (порядок выполнения):</h4>
+                        <div class="cut-list">
+                            ${sheet.packer.cuts.map(cut => `
+                                <div class="cut-item">
+                                    <strong>Рез #${cut.number}:</strong> 
+                                    ${cut.type === 'vertical' ? 'Вертикальный' : 'Горизонтальный'} 
+                                    ${cut.type === 'vertical' ? `на X = ${cut.x.toFixed(0)} мм` : `на Y = ${cut.y.toFixed(0)} мм`}, 
+                                    длина ${cut.length.toFixed(0)} мм
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    container.appendChild(cutSeq);
+                }
+
+                sheetsContainer.appendChild(container);
+            });
+
+            warnings.forEach(w => sheetsContainer.appendChild(w));
+        }
+
+        function createSVG(sheet, sheetLength, sheetWidth, scale, sheetIndex) {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute('width', sheetLength * scale);
+            svg.setAttribute('height', sheetWidth * scale);
+            svg.setAttribute('viewBox', `0 0 ${sheetLength} ${sheetWidth}`);
+            svg.classList.add('svg-container');
+            svg.dataset.sheetIndex = sheetIndex;
+            svg.dataset.scale = scale;
+
+            const bg = document.createElementNS(svgNS, 'rect');
+            bg.setAttribute('width', sheetLength);
+            bg.setAttribute('height', sheetWidth);
+            bg.setAttribute('fill', '#fafafa');
+            svg.appendChild(bg);
+
+            const params = getSheetParams();
+
+            if (params.trimTop > 0) {
+                const trim = document.createElementNS(svgNS, 'rect');
+                trim.setAttribute('x', 0); trim.setAttribute('y', 0);
+                trim.setAttribute('width', sheetLength); trim.setAttribute('height', params.trimTop);
+                trim.setAttribute('fill', '#bdbdbd');
+                svg.appendChild(trim);
+            }
+            if (params.trimBottom > 0) {
+                const trim = document.createElementNS(svgNS, 'rect');
+                trim.setAttribute('x', 0); trim.setAttribute('y', sheetWidth - params.trimBottom);
+                trim.setAttribute('width', sheetLength); trim.setAttribute('height', params.trimBottom);
+                trim.setAttribute('fill', '#bdbdbd');
+                svg.appendChild(trim);
+            }
+            if (params.trimLeft > 0) {
+                const trim = document.createElementNS(svgNS, 'rect');
+                trim.setAttribute('x', 0); trim.setAttribute('y', 0);
+                trim.setAttribute('width', params.trimLeft); trim.setAttribute('height', sheetWidth);
+                trim.setAttribute('fill', '#bdbdbd');
+                svg.appendChild(trim);
+            }
+            if (params.trimRight > 0) {
+                const trim = document.createElementNS(svgNS, 'rect');
+                trim.setAttribute('x', sheetLength - params.trimRight); trim.setAttribute('y', 0);
+                trim.setAttribute('width', params.trimRight); trim.setAttribute('height', sheetWidth);
+                trim.setAttribute('fill', '#bdbdbd');
+                svg.appendChild(trim);
+            }
+
+            const gridGroup = document.createElementNS(svgNS, 'g');
+            gridGroup.setAttribute('opacity', '0.15');
+            gridGroup.setAttribute('stroke', '#666');
+            gridGroup.setAttribute('stroke-width', '0.5');
+            for (let x = 0; x <= sheetLength; x += 100) {
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', x); line.setAttribute('y1', 0);
+                line.setAttribute('x2', x); line.setAttribute('y2', sheetWidth);
+                gridGroup.appendChild(line);
+            }
+            for (let y = 0; y <= sheetWidth; y += 100) {
+                const line = document.createElementNS(svgNS, 'line');
+                line.setAttribute('x1', 0); line.setAttribute('y1', y);
+                line.setAttribute('x2', sheetLength); line.setAttribute('y2', y);
+                gridGroup.appendChild(line);
+            }
+            svg.appendChild(gridGroup);
+
+            if (sheet.packer && sheet.packer.cuts.length > 0) {
+                const cutsGroup = document.createElementNS(svgNS, 'g');
+                cutsGroup.setAttribute('class', 'cuts-group');
+                
+                sheet.packer.cuts.forEach(cut => {
+                    const line = document.createElementNS(svgNS, 'line');
+                    if (cut.type === 'vertical') {
+                        line.setAttribute('x1', cut.x);
+                        line.setAttribute('y1', cut.y1);
+                        line.setAttribute('x2', cut.x);
+                        line.setAttribute('y2', cut.y2);
+                    } else {
+                        line.setAttribute('x1', cut.x1);
+                        line.setAttribute('y1', cut.y);
+                        line.setAttribute('x2', cut.x2);
+                        line.setAttribute('y2', cut.y);
+                    }
+                    line.setAttribute('stroke', '#e65100');
+                    line.setAttribute('stroke-width', '2');
+                    line.setAttribute('stroke-dasharray', '6 3');
+                    line.setAttribute('opacity', '0.7');
+                    cutsGroup.appendChild(line);
+
+                    const midX = cut.type === 'vertical' ? cut.x : (cut.x1 + cut.x2) / 2;
+                    const midY = cut.type === 'vertical' ? (cut.y1 + cut.y2) / 2 : cut.y;
+                    
+                    const numBg = document.createElementNS(svgNS, 'circle');
+                    numBg.setAttribute('cx', midX);
+                    numBg.setAttribute('cy', midY);
+                    numBg.setAttribute('r', 12);
+                    numBg.setAttribute('fill', 'white');
+                    numBg.setAttribute('stroke', '#e65100');
+                    numBg.setAttribute('stroke-width', '1.5');
+                    cutsGroup.appendChild(numBg);
+
+                    const numText = document.createElementNS(svgNS, 'text');
+                    numText.setAttribute('x', midX);
+                    numText.setAttribute('y', midY);
+                    numText.setAttribute('text-anchor', 'middle');
+                    numText.setAttribute('dominant-baseline', 'middle');
+                    numText.setAttribute('fill', '#e65100');
+                    numText.setAttribute('font-size', '12');
+                    numText.setAttribute('font-weight', 'bold');
+                    numText.textContent = cut.number;
+                    cutsGroup.appendChild(numText);
+                });
+                
+                svg.appendChild(cutsGroup);
+            }
+
+            sheet.parts.forEach((part, idx) => {
+                const g = document.createElementNS(svgNS, 'g');
+                g.classList.add('part-rect');
+                g.dataset.partIndex = idx;
+                g.dataset.sheetIndex = sheetIndex;
+
+                const isInvalid = part.x < 0 || part.y < 0 || 
+                                  part.x + part.width > sheetLength || 
+                                  part.y + part.height > sheetWidth;
+                if (isInvalid) g.classList.add('invalid');
+
+                const rect = document.createElementNS(svgNS, 'rect');
+                rect.setAttribute('x', part.x);
+                rect.setAttribute('y', part.y);
+                rect.setAttribute('width', part.width);
+                rect.setAttribute('height', part.height);
+                rect.setAttribute('fill', colors[part.partId % colors.length]);
+                rect.setAttribute('stroke', '#1a237e');
+                rect.setAttribute('stroke-width', '2');
+                g.appendChild(rect);
+
+                const minDim = Math.min(part.width, part.height);
+                const maxDimPart = Math.max(part.width, part.height);
+                if (maxDimPart > 40 && minDim > 30) {
+                    const text = document.createElementNS(svgNS, 'text');
+                    text.setAttribute('x', part.x + part.width / 2);
+                    text.setAttribute('y', part.y + part.height / 2);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'middle');
+                    text.setAttribute('fill', 'white');
+                    text.setAttribute('font-size', Math.min(24, minDim * 0.5));
+                    text.setAttribute('font-weight', 'bold');
+                    text.setAttribute('pointer-events', 'none');
+                    text.textContent = part.partNumber;
+                    g.appendChild(text);
+
+                    if (minDim > 50) {
+                        const dimText = document.createElementNS(svgNS, 'text');
+                        dimText.setAttribute('x', part.x + part.width / 2);
+                        dimText.setAttribute('y', part.y + part.height / 2 + Math.min(18, minDim * 0.25));
+                        dimText.setAttribute('text-anchor', 'middle');
+                        dimText.setAttribute('dominant-baseline', 'middle');
+                        dimText.setAttribute('fill', 'white');
+                        dimText.setAttribute('font-size', Math.min(14, minDim * 0.25));
+                        dimText.setAttribute('pointer-events', 'none');
+                        dimText.textContent = `${part.width.toFixed(0)}×${part.height.toFixed(0)}`;
+                        g.appendChild(dimText);
+                    }
+
+                    if (part.rotated) {
+                        const rotateIcon = document.createElementNS(svgNS, 'text');
+                        rotateIcon.setAttribute('x', part.x + part.width - 15);
+                        rotateIcon.setAttribute('y', part.y + 18);
+                        rotateIcon.setAttribute('text-anchor', 'middle');
+                        rotateIcon.setAttribute('fill', 'white');
+                        rotateIcon.setAttribute('font-size', '16');
+                        rotateIcon.setAttribute('pointer-events', 'none');
+                        rotateIcon.textContent = '↻';
+                        g.appendChild(rotateIcon);
+                    }
+                }
+
+                svg.appendChild(g);
+            });
+
+            const lengthText = document.createElementNS(svgNS, 'text');
+            lengthText.setAttribute('x', sheetLength / 2);
+            lengthText.setAttribute('y', sheetWidth + 30);
+            lengthText.setAttribute('text-anchor', 'middle');
+            lengthText.setAttribute('fill', '#333');
+            lengthText.setAttribute('font-size', '18');
+            lengthText.textContent = `${sheetLength} мм`;
+            svg.appendChild(lengthText);
+
+            const widthText = document.createElementNS(svgNS, 'text');
+            widthText.setAttribute('x', -30);
+            widthText.setAttribute('y', sheetWidth / 2);
+            widthText.setAttribute('text-anchor', 'middle');
+            widthText.setAttribute('fill', '#333');
+            widthText.setAttribute('font-size', '18');
+            widthText.setAttribute('transform', `rotate(-90, -30, ${sheetWidth / 2})`);
+            widthText.textContent = `${sheetWidth} мм`;
+            svg.appendChild(widthText);
+
+            return svg;
+        }
+
+        // ===== Drag & Drop =====
+        function getSVGPoint(svg, clientX, clientY) {
+            const pt = svg.createSVGPoint();
+            pt.x = clientX;
+            pt.y = clientY;
+            const ctm = svg.getScreenCTM();
+            if (!ctm) return { x: 0, y: 0 };
+            const inv = ctm.inverse();
+            const svgPt = pt.matrixTransform(inv);
+            return { x: svgPt.x, y: svgPt.y };
+        }
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.button === 2) return;
+            if (debugMode) return;
+            
+            const target = e.target.closest('.part-rect');
+            if (!target) return;
+            
+            const partIndex = parseInt(target.dataset.partIndex);
+            const sheetIndex = parseInt(target.dataset.sheetIndex);
+            
+            const sheet = sheets[sheetIndex];
+            const part = sheet.parts[partIndex];
+            
+            const svg = target.closest('svg');
+            const svgPoint = getSVGPoint(svg, e.clientX, e.clientY);
+            
+            dragState = {
+                active: true,
+                part: part,
+                sourceSheet: sheet,
+                sourceSheetIndex: sheetIndex,
+                sourcePartIndex: partIndex,
+                offsetX: svgPoint.x - part.x,
+                offsetY: svgPoint.y - part.y,
+                currentSheet: sheet,
+                currentSheetIndex: sheetIndex,
+                currentSvg: svg,
+                moved: false
+            };
+            
+            document.querySelectorAll('.part-rect').forEach(r => r.classList.remove('selected'));
+            target.classList.add('selected');
+            selectedPart = { part, sheet, sheetIndex };
+            
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!dragState || !dragState.active) return;
+            
+            const element = document.elementFromPoint(e.clientX, e.clientY);
+            const svgElement = element?.closest('svg.svg-container');
+            if (!svgElement) return;
+            
+            const targetSheetIndex = parseInt(svgElement.dataset.sheetIndex);
+            const targetSheet = sheets[targetSheetIndex];
+            
+            const svgPoint = getSVGPoint(svgElement, e.clientX, e.clientY);
+            
+            if (targetSheet !== dragState.currentSheet) {
+                dragState.currentSheet.parts = dragState.currentSheet.parts.filter(p => p !== dragState.part);
+                targetSheet.parts.push(dragState.part);
+                dragState.currentSheet = targetSheet;
+                dragState.currentSheetIndex = targetSheetIndex;
+                dragState.currentSvg = svgElement;
+                
+                selectedPart = { part: dragState.part, sheet: targetSheet, sheetIndex: targetSheetIndex };
+                
+                renderAllSheets();
+                
+                const newPartIndex = targetSheet.parts.indexOf(dragState.part);
+                const newSvg = document.querySelector(`svg[data-sheet-index="${targetSheetIndex}"]`);
+                const newPartRect = newSvg?.querySelector(`.part-rect[data-part-index="${newPartIndex}"]`);
+                if (newPartRect) newPartRect.classList.add('selected');
+            }
+            
+            let newX = svgPoint.x - dragState.offsetX;
+            let newY = svgPoint.y - dragState.offsetY;
+            
+            dragState.moved = true;
+            
+            const finalPos = applySliding(dragState.part, newX, newY, targetSheet);
+            
+            dragState.part.x = finalPos.x;
+            dragState.part.y = finalPos.y;
+            
+            const currentPartIndex = targetSheet.parts.indexOf(dragState.part);
+            const partRect = dragState.currentSvg.querySelector(`.part-rect[data-part-index="${currentPartIndex}"]`);
+            
+            if (partRect) {
+                const rect = partRect.querySelector('rect');
+                rect.setAttribute('x', finalPos.x);
+                rect.setAttribute('y', finalPos.y);
+                
+                const texts = partRect.querySelectorAll('text');
+                if (texts[0]) {
+                    texts[0].setAttribute('x', finalPos.x + dragState.part.width / 2);
+                    texts[0].setAttribute('y', finalPos.y + dragState.part.height / 2);
+                }
+                if (texts[1]) {
+                    texts[1].setAttribute('x', finalPos.x + dragState.part.width / 2);
+                    texts[1].setAttribute('y', finalPos.y + dragState.part.height / 2 + Math.min(18, Math.min(dragState.part.width, dragState.part.height) * 0.25));
+                }
+                if (texts[2]) {
+                    texts[2].setAttribute('x', finalPos.x + dragState.part.width - 15);
+                    texts[2].setAttribute('y', finalPos.y + 18);
+                }
+                
+                const params = getSheetParams();
+                const isInvalid = finalPos.x < 0 || finalPos.y < 0 || 
+                                  finalPos.x + dragState.part.width > params.sheetLength || 
+                                  finalPos.y + dragState.part.height > params.sheetWidth;
+                if (isInvalid) partRect.classList.add('invalid');
+                else partRect.classList.remove('invalid');
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (dragState) {
+                if (dragState.moved) {
+                    const params = getSheetParams();
+                    const part = dragState.part;
+                    
+                    if (part.x + part.width > params.sheetLength) part.x = params.sheetLength - part.width;
+                    if (part.y + part.height > params.sheetWidth) part.y = params.sheetWidth - part.height;
+                    if (part.x < 0) part.x = 0;
+                    if (part.y < 0) part.y = 0;
+                    
+                    renderAllSheets();
+                }
+                
+                dragState.active = false;
+                dragState = null;
+            }
+        });
+
+        function applySliding(part, targetX, targetY, sheet) {
+            const params = getSheetParams();
+            const overlapThreshold = (parseFloat(document.getElementById('overlapThreshold').value) || 20) / 100;
+            
+            targetX = Math.max(0, Math.min(params.sheetLength - part.width, targetX));
+            targetY = Math.max(0, Math.min(params.sheetWidth - part.height, targetY));
+            
+            for (let otherPart of sheet.parts) {
+                if (otherPart === part) continue;
+                
+                if (targetX < otherPart.x + otherPart.width &&
+                    targetX + part.width > otherPart.x &&
+                    targetY < otherPart.y + otherPart.height &&
+                    targetY + part.height > otherPart.y) {
+                    
+                    const overlapX = Math.min(targetX + part.width, otherPart.x + otherPart.width) - Math.max(targetX, otherPart.x);
+                    const overlapY = Math.min(targetY + part.height, otherPart.y + otherPart.height) - Math.max(targetY, otherPart.y);
+                    const overlapArea = overlapX * overlapY;
+                    const partArea = part.width * part.height;
+                    
+                    if (overlapArea / partArea < overlapThreshold) {
+                        const dx = (targetX + part.width / 2) - (otherPart.x + otherPart.width / 2);
+                        const dy = (targetY + part.height / 2) - (otherPart.y + otherPart.height / 2);
+                        
+                        if (Math.abs(dx) > Math.abs(dy)) {
+                            targetX = dx > 0 ? otherPart.x + otherPart.width : otherPart.x - part.width;
+                        } else {
+                            targetY = dy > 0 ? otherPart.y + otherPart.height : otherPart.y - part.height;
+                        }
+                        
+                        targetX = Math.max(0, Math.min(params.sheetLength - part.width, targetX));
+                        targetY = Math.max(0, Math.min(params.sheetWidth - part.height, targetY));
+                    }
+                }
+            }
+            
+            return { x: targetX, y: targetY };
+        }
+
+        function rotatePart() {
+            if (!selectedPart) return;
+            
+            const { part, sheet, sheetIndex } = selectedPart;
+            const params = getSheetParams();
+            
+            const tempWidth = part.width;
+            part.width = part.height;
+            part.height = tempWidth;
+            part.rotated = !part.rotated;
+            
+            if (part.x + part.width > params.sheetLength) part.x = params.sheetLength - part.width;
+            if (part.y + part.height > params.sheetWidth) part.y = params.sheetWidth - part.height;
+            if (part.x < 0) part.x = 0;
+            if (part.y < 0) part.y = 0;
+            
+            renderAllSheets();
+            
+            const partIndex = sheet.parts.indexOf(part);
+            const svg = document.querySelector(`svg[data-sheet-index="${sheetIndex}"]`);
+            const partRect = svg?.querySelector(`.part-rect[data-part-index="${partIndex}"]`);
+            if (partRect) partRect.classList.add('selected');
+            
+            hideContextMenu();
+        }
+
+        function deletePart() {
+            if (!selectedPart) return;
+            const { part, sheet } = selectedPart;
+            sheet.parts = sheet.parts.filter(p => p !== part);
+            renderAllSheets();
+            hideContextMenu();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' || e.key === 'R') {
+                if (selectedPart && !dragState && !debugMode) rotatePart();
+            }
+        });
+
+        document.addEventListener('contextmenu', (e) => {
+            const target = e.target.closest('.part-rect');
+            if (target) {
+                e.preventDefault();
+                
+                const partIndex = parseInt(target.dataset.partIndex);
+                const sheetIndex = parseInt(target.dataset.sheetIndex);
+                
+                const sheet = sheets[sheetIndex];
+                const part = sheet.parts[partIndex];
+                
+                selectedPart = { part, sheet, sheetIndex };
+                
+                document.querySelectorAll('.part-rect').forEach(r => r.classList.remove('selected'));
+                target.classList.add('selected');
+                
+                showContextMenu(e.clientX, e.clientY);
+            }
+        });
+
+        function showContextMenu(x, y) {
+            const menu = document.getElementById('contextMenu');
+            menu.style.display = 'block';
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+        }
+
+        function hideContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.context-menu') && !e.target.closest('.part-rect')) {
+                hideContextMenu();
+            }
+        });
+
+        // ===== РЕЖИМ ДЕБАГ =====
+        function debugCalculate() {
+            const params = getSheetParams();
+            if (!params.sheetLength || !params.sheetWidth) {
+                alert('Укажите размеры листа!');
+                return;
+            }
+
+            const { validParts, allParts } = preparePartsForPlacement();
+            if (validParts.length === 0) {
+                alert('Добавьте хотя бы одну деталь!');
+                return;
+            }
+
+            const availableLength = params.sheetLength - params.trimLeft - params.trimRight;
+            const availableWidth = params.sheetWidth - params.trimTop - params.trimBottom;
+
+            if (availableLength <= 0 || availableWidth <= 0) {
+                alert('Подрезки слишком большие для данного листа!');
+                return;
+            }
+
+            debugSteps = [];
+            const debugSheets = [];
+            let unplacedParts = [];
+
+            debugSteps.push({
+                sheets: [],
+                log: [{ type: 'info', text: ` Начало размещения. Всего деталей: ${allParts.length}` },
+                      { type: 'info', text: `📏 Доступная область на листе: ${availableLength}×${availableWidth} мм` },
+                      { type: 'info', text: ` Ширина пропила: ${params.bladeWidth} мм` }],
+                currentPart: null,
+                sheetLength: params.sheetLength,
+                sheetWidth: params.sheetWidth
+            });
+
+            allParts.forEach((part, idx) => {
+                const stepLog = [];
+                
+                stepLog.push({ 
+                    type: 'info', 
+                    text: `━━━ Шаг ${idx + 1}: Деталь #${part.partNumber} (${part.length}×${part.width} мм) ━━━` 
+                });
+
+                const fitsNormal = part.length <= availableLength && part.width <= availableWidth;
+                const fitsRotated = !part.fixedOrientation && part.width <= availableLength && part.length <= availableWidth;
+                
+                if (!fitsNormal && !fitsRotated) {
+                    stepLog.push({ 
+                        type: 'error', 
+                        text: `❌ Деталь НЕ ПОМЕЩАЕТСЯ даже в пустой лист!` 
+                    });
+                    unplacedParts.push(part);
+                    debugSteps.push({
+                        sheets: JSON.parse(JSON.stringify(debugSheets)),
+                        log: stepLog,
+                        currentPart: { ...part, failed: true },
+                        sheetLength: params.sheetLength,
+                        sheetWidth: params.sheetWidth
+                    });
+                    return;
+                }
+
+                let placed = false;
+                for (let sIdx = 0; sIdx < debugSheets.length; sIdx++) {
+                    const sheet = debugSheets[sIdx];
+                    const freeArea = sheet.packer.getFreeArea();
+                    
+                    stepLog.push({ 
+                        type: 'info', 
+                        text: ` Лист ${sIdx + 1}: свободных заготовок: ${sheet.packer.freeStocks.length}, свободная площадь: ${(freeArea/1000000).toFixed(3)} м²` 
+                    });
+                    
+                    sheet.packer.freeStocks.forEach((stock, i) => {
+                        stepLog.push({ 
+                            type: 'info', 
+                            text: `   └─ Заготовка ${i+1}: ${stock.w.toFixed(0)}×${stock.h.toFixed(0)} мм (позиция ${stock.x.toFixed(0)},${stock.y.toFixed(0)})` 
+                        });
+                    });
+                    
+                    const result = sheet.packer.insert(
+                        part.length, part.width,
+                        !part.fixedOrientation,
+                        part.originalId, part.partNumber
+                    );
+
+                    if (result) {
+                        result.x += params.trimLeft;
+                        result.y += params.trimTop;
+                        sheet.parts.push(result);
+                        
+                        const lastCut = sheet.packer.cuts[sheet.packer.cuts.length - 1];
+                        if (lastCut) {
+                            if (lastCut.type === 'vertical') {
+                                lastCut.x += params.trimLeft;
+                                lastCut.y1 += params.trimTop;
+                                lastCut.y2 += params.trimTop;
+                            } else {
+                                lastCut.y += params.trimTop;
+                                lastCut.x1 += params.trimLeft;
+                                lastCut.x2 += params.trimLeft;
+                            }
+                        }
+                        
+                        stepLog.push({ 
+                            type: 'success', 
+                            text: `✅ Размещена на листе ${sIdx + 1} в позиции (${result.x.toFixed(0)}, ${result.y.toFixed(0)}), размер ${result.width}×${result.height}${result.rotated ? ' (повёрнута)' : ''}` 
+                        });
+                        stepLog.push({ 
+                            type: 'success', 
+                            text: `🔪 Выполнен рез #${lastCut.number}: ${lastCut.type === 'vertical' ? 'вертикальный' : 'горизонтальный'}, длина ${lastCut.length.toFixed(0)} мм` 
+                        });
+                        stepLog.push({ 
+                            type: 'info', 
+                            text: `📦 Осталось свободных заготовок: ${sheet.packer.freeStocks.length}, площадь: ${(sheet.packer.getFreeArea()/1000000).toFixed(3)} м²` 
+                        });
+                        
+                        placed = true;
+                        break;
+                    } else {
+                        stepLog.push({ 
+                            type: 'warning', 
+                            text: `⚠️ На листе ${sIdx + 1} нет заготовки подходящего размера` 
+                        });
+                    }
+                }
+
+                if (!placed) {
+                    const packer = new GuillotinePacker(availableLength, availableWidth, params.bladeWidth);
+                    const result = packer.insert(
+                        part.length, part.width,
+                        !part.fixedOrientation,
+                        part.originalId, part.partNumber
+                    );
+
+                    if (result) {
+                        result.x += params.trimLeft;
+                        result.y += params.trimTop;
+                        
+                        const lastCut = packer.cuts[packer.cuts.length - 1];
+                        if (lastCut) {
+                            if (lastCut.type === 'vertical') {
+                                lastCut.x += params.trimLeft;
+                                lastCut.y1 += params.trimTop;
+                                lastCut.y2 += params.trimTop;
+                            } else {
+                                lastCut.y += params.trimTop;
+                                lastCut.x1 += params.trimLeft;
+                                lastCut.x2 += params.trimLeft;
+                            }
+                        }
+                        
+                        const newSheet = {
+                            packer: packer,
+                            parts: [result],
+                            sheetLength: params.sheetLength,
+                            sheetWidth: params.sheetWidth
+                        };
+                        debugSheets.push(newSheet);
+                        
+                        stepLog.push({ 
+                            type: 'success', 
+                            text: `✅ Создан НОВЫЙ лист ${debugSheets.length}. Деталь размещена в (${result.x.toFixed(0)}, ${result.y.toFixed(0)})` 
+                        });
+                        stepLog.push({ 
+                            type: 'success', 
+                            text: `🔪 Выполнен рез #${lastCut.number}: ${lastCut.type === 'vertical' ? 'вертикальный' : 'горизонтальный'}, длина ${lastCut.length.toFixed(0)} мм` 
+                        });
+                    } else {
+                        stepLog.push({ 
+                            type: 'error', 
+                            text: `❌ НЕ УДАЛОСЬ разместить деталь!` 
+                        });
+                        unplacedParts.push(part);
+                    }
+                }
+
+                debugSteps.push({
+                    sheets: JSON.parse(JSON.stringify(debugSheets)),
+                    log: stepLog,
+                    currentPart: { ...part, placed },
+                    sheetLength: params.sheetLength,
+                    sheetWidth: params.sheetWidth
+                });
+            });
+
+            const finalLog = [{ 
+                type: 'info', 
+                text: ` Завершено. Листов: ${debugSheets.length}, размещено: ${allParts.length - unplacedParts.length}, не размещено: ${unplacedParts.length}` 
+            }];
+            debugSteps.push({
+                sheets: JSON.parse(JSON.stringify(debugSheets)),
+                log: finalLog,
+                currentPart: null,
+                sheetLength: params.sheetLength,
+                sheetWidth: params.sheetWidth
+            });
+
+            sheets = debugSheets;
+            
+            debugMode = true;
+            debugCurrentStep = 0;
+            document.getElementById('debugPanel').classList.add('active');
+            renderDebugStep();
+        }
+
+        function renderDebugStep() {
+            if (debugCurrentStep < 0 || debugCurrentStep >= debugSteps.length) return;
+            
+            const step = debugSteps[debugCurrentStep];
+            const sheetsContainer = document.getElementById('sheetsContainer');
+            const logContainer = document.getElementById('debugLog');
+            const stepInfo = document.getElementById('debugStepInfo');
+            
+            stepInfo.textContent = `Шаг ${debugCurrentStep} / ${debugSteps.length - 1}`;
+            
+            sheetsContainer.innerHTML = '';
+            
+            const maxDim = Math.max(step.sheetLength, step.sheetWidth);
+            const scale = Math.min(700 / maxDim, 1);
+            
+            if (step.sheets.length === 0) {
+                sheetsContainer.innerHTML = '<p style="color: #666; text-align: center; padding: 50px;">Пока нет размещённых деталей</p>';
+            } else {
+                step.sheets.forEach((sheetData, index) => {
+                    const container = document.createElement('div');
+                    container.className = 'sheet-container';
+
+                    const header = document.createElement('div');
+                    header.className = 'sheet-header';
+                    header.innerHTML = `
+                        <div>Лист ${index + 1} из ${step.sheets.length}</div>
+                        <div class="sheet-info">
+                            <div>Деталей: ${sheetData.parts.length}</div>
+                            <div>Резов: ${sheetData.packer?.cuts.length || 0}</div>
+                            <div>Размер: ${step.sheetLength}×${step.sheetWidth} мм</div>
+                        </div>
+                    `;
+                    container.appendChild(header);
+
+                    const svg = createSVG(sheetData, step.sheetLength, step.sheetWidth, scale, index);
+                    
+                    if (step.currentPart && step.currentPart.placed) {
+                        const lastPartIdx = sheetData.parts.length - 1;
+                        const lastPart = sheetData.parts[lastPartIdx];
+                        if (lastPart && lastPart.partNumber === step.currentPart.partNumber) {
+                            const partRect = svg.querySelector(`.part-rect[data-part-index="${lastPartIdx}"]`);
+                            if (partRect) partRect.classList.add('debug-current');
+                        }
+                    }
+                    
+                    container.appendChild(svg);
+                    sheetsContainer.appendChild(container);
+                });
+            }
+            
+            if (step.currentPart && !step.currentPart.placed) {
+                const failBox = document.createElement('div');
+                failBox.className = 'warning';
+                failBox.innerHTML = `<strong>❌ Деталь #${step.currentPart.partNumber} (${step.currentPart.length}×${step.currentPart.width} мм) не может быть размещена!</strong>`;
+                sheetsContainer.appendChild(failBox);
+            }
+            
+            logContainer.innerHTML = step.log.map(entry => {
+                const cls = entry.type === 'error' ? 'error' : entry.type === 'success' ? 'success' : entry.type === 'warning' ? 'warning' : '';
+                return `<div class="debug-log-entry ${cls}">${entry.text}</div>`;
+            }).join('');
+            
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function debugStep(direction) {
+            debugCurrentStep += direction;
+            if (debugCurrentStep < 0) debugCurrentStep = 0;
+            if (debugCurrentStep >= debugSteps.length) debugCurrentStep = debugSteps.length - 1;
+            renderDebugStep();
+        }
+
+        function debugAutoPlay() {
+            if (debugAutoTimer) {
+                clearInterval(debugAutoTimer);
+                debugAutoTimer = null;
+                return;
+            }
+            debugAutoTimer = setInterval(() => {
+                if (debugCurrentStep >= debugSteps.length - 1) {
+                    clearInterval(debugAutoTimer);
+                    debugAutoTimer = null;
+                    return;
+                }
+                debugStep(1);
+            }, 1000);
+        }
+
+        function closeDebug() {
+            debugMode = false;
+            if (debugAutoTimer) {
+                clearInterval(debugAutoTimer);
+                debugAutoTimer = null;
+            }
+            document.getElementById('debugPanel').classList.remove('active');
+            renderAllSheets();
+        }
+
+        // ===== ЭКСПОРТ В EXCEL =====
+        function exportExcel() {
+            const validParts = parts.filter(p => p.length > 0 && p.width > 0 && p.quantity > 0);
+            if (validParts.length === 0) {
+                alert('Добавьте хотя бы одну деталь!');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            
+            // Лист 1: Заявка на раскрой
+            const orderData = [
+                ['Заявка на раскрой'],
+                [],
+                ['1.'],
+                ['Ф.И.О. или название организации', document.getElementById('orderClient').value || '', 'Номер мобильного телефона', document.getElementById('orderPhone').value || ''],
+                ['2.'],
+                ['Полное наименование материала (изготовитель, формат листа, толщина, цвет, тиснение)'],
+                [document.getElementById('orderMaterial').value || ''],
+                ['3.'],
+                ['Полное наименование кромки'],
+                [document.getElementById('orderEdge').value || ''],
+                ['4. Деталировка на раскрой составляется в мм. С указанием итогового размера детали (не отнимая кромку).'],
+                ['5. Направление текстуры (рисунка ЛДСП) учитывается по ДЛИНЕ.'],
+                ['а) +/- учитывать/не учитывать направление рисунка: ' + (document.getElementById('orderTexture').checked ? '+' : '-')],
+                ['6. Для сложных деталей (все, что требует фрезеровки/сверления) необходимо предоставить чертеж с указанием всех параметров фрезеровки/присадки. О возможности исполнения уточняйте по тел. 8 963 262 55 83'],
+                [],
+                ['Пример заполнения деталировки:'],
+                [],
+                ['', '', '', '', '', 'Толщина кромки (0,4мм, 0,8мм, 2мм)', '', '', ''],
+                ['№ п/п', 'Длина, L', 'Ширина, W', 'Количество', 'учет текстуры', 'L1', 'L2', 'W1', 'W2', 'Примечания'],
+                ['1', '1000', '500', '2', '+', '2х19', '0,4х19', '0,4х19', '0,4х19', 'Чертеж'],
+                [],
+                ['Деталировка:'],
+                [],
+                ['', '', '', '', '', 'Толщина кромки (0,4мм, 0,8мм, 2мм)', '', '', ''],
+                ['№ п/п', 'Длина, L', 'Ширина, W', 'Количество', 'учет текстуры', 'L1', 'L2', 'W1', 'W2', 'Примечания'],
+            ];
+
+            let partNum = 0;
+            validParts.forEach(part => {
+                partNum++;
+                orderData.push([
+                    partNum,
+                    part.length,
+                    part.width,
+                    part.quantity,
+                    part.texture ? '+' : '-',
+                    part.edgeL1 || '',
+                    part.edgeL2 || '',
+                    part.edgeW1 || '',
+                    part.edgeW2 || '',
+                    part.note || ''
+                ]);
+            });
+
+            const ws1 = XLSX.utils.aoa_to_sheet(orderData);
+            
+            // Настройка ширины колонок
+            ws1['!cols'] = [
+                { wch: 8 },   // №
+                { wch: 12 },  // Длина
+                { wch: 12 },  // Ширина
+                { wch: 10 },  // Количество
+                { wch: 12 },  // учет текстуры
+                { wch: 10 },  // L1
+                { wch: 10 },  // L2
+                { wch: 10 },  // W1
+                { wch: 10 },  // W2
+                { wch: 20 }   // Примечания
+            ];
+            
+            // Объединение ячеек для заголовка
+            ws1['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },  // Заявка на раскрой
+                { s: { r: 5, c: 0 }, e: { r: 5, c: 9 } },  // Материал
+                { s: { r: 6, c: 0 }, e: { r: 6, c: 9 } },  // Материал значение
+                { s: { r: 8, c: 0 }, e: { r: 8, c: 9 } },  // Кромка
+                { s: { r: 9, c: 0 }, e: { r: 9, c: 9 } },  // Кромка значение
+                { s: { r: 10, c: 0 }, e: { r: 10, c: 9 } },
+                { s: { r: 11, c: 0 }, e: { r: 11, c: 9 } },
+                { s: { r: 12, c: 0 }, e: { r: 12, c: 9 } },
+                { s: { r: 13, c: 0 }, e: { r: 13, c: 9 } },
+                { s: { r: 15, c: 0 }, e: { r: 15, c: 9 } },
+                { s: { r: 17, c: 5 }, e: { r: 17, c: 8 } },  // Толщина кромки
+                { s: { r: 21, c: 0 }, e: { r: 21, c: 9 } },
+                { s: { r: 23, c: 5 }, e: { r: 23, c: 8 } },  // Толщина кромки
+            ];
+
+            XLSX.utils.book_append_sheet(wb, ws1, 'Заявка на раскрой');
+
+            // Лист 2: Схема раскроя (если есть)
+            if (sheets.length > 0) {
+                const cuttingData = [['Схема раскроя'], []];
+                
+                sheets.forEach((sheet, sheetIdx) => {
+                    cuttingData.push([`Лист ${sheetIdx + 1} из ${sheets.length}`]);
+                    cuttingData.push(['№ детали', 'Длина', 'Ширина', 'Позиция X', 'Позиция Y', 'Повёрнута', 'Площадь']);
+                    
+                    sheet.parts.forEach(part => {
+                        cuttingData.push([
+                            part.partNumber,
+                            part.width,
+                            part.height,
+                            part.x.toFixed(0),
+                            part.y.toFixed(0),
+                            part.rotated ? 'Да' : 'Нет',
+                            (part.width * part.height).toFixed(0)
+                        ]);
+                    });
+                    
+                    cuttingData.push([]);
+                    cuttingData.push(['Последовательность резов:']);
+                    cuttingData.push(['№ реза', 'Тип', 'Координата', 'Длина']);
+                    
+                    if (sheet.packer) {
+                        sheet.packer.cuts.forEach(cut => {
+                            cuttingData.push([
+                                cut.number,
+                                cut.type === 'vertical' ? 'Вертикальный' : 'Горизонтальный',
+                                cut.type === 'vertical' ? `X=${cut.x.toFixed(0)}` : `Y=${cut.y.toFixed(0)}`,
+                                cut.length.toFixed(0)
+                            ]);
+                        });
+                    }
+                    
+                    cuttingData.push([]);
+                    cuttingData.push([]);
+                });
+
+                const ws2 = XLSX.utils.aoa_to_sheet(cuttingData);
+                ws2['!cols'] = [
+                    { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 12 }
+                ];
+                XLSX.utils.book_append_sheet(wb, ws2, 'Схема раскроя');
+            }
+
+            // Сохраняем файл
+            const fileName = `Заявка_на_раскрой_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // ===== ПЕЧАТЬ ЗАЯВКИ =====
+        function printOrder() {
+            // Заполняем печатную версию
+            document.getElementById('printClient').textContent = document.getElementById('orderClient').value || '___________________________';
+            document.getElementById('printPhone').textContent = document.getElementById('orderPhone').value || '___________________________';
+            document.getElementById('printMaterial').textContent = document.getElementById('orderMaterial').value || '___________________________';
+            document.getElementById('printEdge').textContent = document.getElementById('orderEdge').value || '___________________________';
+            document.getElementById('printTexture').textContent = document.getElementById('orderTexture').checked ? '+' : '-';
+
+            // Заполняем таблицу деталей
+            const tbody = document.getElementById('printDetailsBody');
+            tbody.innerHTML = '';
+            
+            const validParts = parts.filter(p => p.length > 0 && p.width > 0 && p.quantity > 0);
+            let partNum = 0;
+            validParts.forEach(part => {
+                partNum++;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${partNum}</td>
+                    <td>${part.length}</td>
+                    <td>${part.width}</td>
+                    <td>${part.quantity}</td>
+                    <td>${part.texture ? '+' : '-'}</td>
+                    <td>${part.edgeL1 || ''}</td>
+                    <td>${part.edgeL2 || ''}</td>
+                    <td>${part.edgeW1 || ''}</td>
+                    <td>${part.edgeW2 || ''}</td>
+                    <td>${part.note || ''}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Печатаем
+            window.print();
+        }
+
+        // ===== Экспорт SVG =====
+        function exportSVG() {
+            const sheetContainers = document.querySelectorAll('.sheet-container');
+            if (sheetContainers.length === 0) {
+                alert('Сначала выполните расчёт!');
+                return;
+            }
+
+            sheetContainers.forEach((sheet, index) => {
+                const svg = sheet.querySelector('svg');
+                if (!svg) return;
+                const clone = svg.cloneNode(true);
+                clone.querySelectorAll('.part-rect').forEach(g => {
+                    g.classList.remove('selected', 'invalid', 'debug-current');
+                });
+                const svgData = new XMLSerializer().serializeToString(clone);
+                const blob = new Blob([svgData], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cutting_sheet_${index + 1}_${new Date().getTime()}.svg`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
         function saveJSON() {
             const data = {
+                order: {
+                    client: document.getElementById('orderClient').value,
+                    phone: document.getElementById('orderPhone').value,
+                    material: document.getElementById('orderMaterial').value,
+                    edge: document.getElementById('orderEdge').value,
+                    texture: document.getElementById('orderTexture').checked
+                },
                 sheet: {
                     length: parseFloat(document.getElementById('sheetLength').value),
                     width: parseFloat(document.getElementById('sheetWidth').value)
@@ -1033,11 +2518,29 @@
                     left: parseFloat(document.getElementById('trimLeft').value) || 0
                 },
                 bladeWidth: parseFloat(document.getElementById('bladeWidth').value) || 0,
+                overlapThreshold: parseFloat(document.getElementById('overlapThreshold').value) || 20,
+                optimizationStrategy: document.getElementById('optimizationStrategy').value,
                 parts: parts.map(p => ({
                     length: p.length,
                     width: p.width,
                     quantity: p.quantity,
+                    texture: p.texture,
+                    edgeL1: p.edgeL1,
+                    edgeL2: p.edgeL2,
+                    edgeW1: p.edgeW1,
+                    edgeW2: p.edgeW2,
+                    note: p.note,
                     fixedOrientation: p.fixedOrientation
+                })),
+                sheets: sheets.map(s => ({
+                    parts: s.parts.map(p => ({
+                        x: p.x, y: p.y,
+                        width: p.width, height: p.height,
+                        rotated: p.rotated,
+                        partId: p.partId,
+                        partNumber: p.partNumber
+                    })),
+                    cuts: s.packer?.cuts || []
                 }))
             };
 
@@ -1063,6 +2566,14 @@
                 try {
                     const data = JSON.parse(e.target.result);
 
+                    if (data.order) {
+                        document.getElementById('orderClient').value = data.order.client || '';
+                        document.getElementById('orderPhone').value = data.order.phone || '';
+                        document.getElementById('orderMaterial').value = data.order.material || '';
+                        document.getElementById('orderEdge').value = data.order.edge || '';
+                        document.getElementById('orderTexture').checked = data.order.texture !== false;
+                    }
+
                     document.getElementById('sheetLength').value = data.sheet.length;
                     document.getElementById('sheetWidth').value = data.sheet.width;
                     document.getElementById('trimTop').value = data.trim.top;
@@ -1070,14 +2581,45 @@
                     document.getElementById('trimBottom').value = data.trim.bottom;
                     document.getElementById('trimLeft').value = data.trim.left;
                     document.getElementById('bladeWidth').value = data.bladeWidth;
+                    if (data.overlapThreshold) {
+                        document.getElementById('overlapThreshold').value = data.overlapThreshold;
+                    }
+                    if (data.optimizationStrategy) {
+                        document.getElementById('optimizationStrategy').value = data.optimizationStrategy;
+                    }
 
                     parts = data.parts.map((p) => ({
                         id: ++partIdCounter,
                         length: p.length,
                         width: p.width,
                         quantity: p.quantity,
+                        texture: p.texture || false,
+                        edgeL1: p.edgeL1 || '',
+                        edgeL2: p.edgeL2 || '',
+                        edgeW1: p.edgeW1 || '',
+                        edgeW2: p.edgeW2 || '',
+                        note: p.note || '',
                         fixedOrientation: p.fixedOrientation
                     }));
+
+                    if (data.sheets) {
+                        sheets = data.sheets.map(s => {
+                            const packer = new GuillotinePacker(
+                                data.sheet.length - data.trim.left - data.trim.right,
+                                data.sheet.width - data.trim.top - data.trim.bottom,
+                                data.bladeWidth
+                            );
+                            packer.cuts = s.cuts || [];
+                            packer.placedParts = s.parts;
+                            return {
+                                packer: packer,
+                                parts: s.parts,
+                                sheetLength: data.sheet.length,
+                                sheetWidth: data.sheet.width
+                            };
+                        });
+                        renderAllSheets();
+                    }
 
                     renderPartsList();
                     alert('Данные успешно загружены!');
@@ -1092,6 +2634,7 @@
             if (confirm('Очистить все данные?')) {
                 parts = [];
                 partIdCounter = 0;
+                sheets = [];
                 document.getElementById('sheetLength').value = 2750;
                 document.getElementById('sheetWidth').value = 1830;
                 document.getElementById('trimTop').value = 10;
@@ -1099,9 +2642,16 @@
                 document.getElementById('trimBottom').value = 10;
                 document.getElementById('trimLeft').value = 10;
                 document.getElementById('bladeWidth').value = 3;
+                document.getElementById('overlapThreshold').value = 20;
+                document.getElementById('optimizationStrategy').value = 'auto';
+                document.getElementById('orderClient').value = '';
+                document.getElementById('orderPhone').value = '';
+                document.getElementById('orderMaterial').value = '';
+                document.getElementById('orderEdge').value = '';
+                document.getElementById('orderTexture').checked = true;
                 renderPartsList();
                 document.getElementById('statsContainer').innerHTML = '';
-                document.getElementById('canvasContainer').innerHTML = '<p style="color: #666; text-align: center; padding: 50px;">Нажмите "Расчёт" для отображения схемы раскроя</p>';
+                document.getElementById('sheetsContainer').innerHTML = '<p style="color: #666; text-align: center; padding: 50px;">Нажмите "Расчёт" для отображения схемы раскроя</p>';
                 document.getElementById('legendContainer').innerHTML = '';
             }
         }
